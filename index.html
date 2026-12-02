@@ -12,8 +12,9 @@
         }
 
         body {
-            font-family: 'Microsoft JhengHei', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+            color: #1b1f2a;
+            background: #f4f1ea;
             min-height: 100vh;
             padding: 10px;
         }
@@ -23,12 +24,14 @@
             margin: 0 auto;
             background: white;
             border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            box-shadow: 0 6px 24px rgba(29,53,87,0.12);
+            border: 1px solid #e3ddd0;
             overflow: hidden;
         }
         
         .header {
-            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            background: #1d3557;
+            border-bottom: 4px solid #f2b134;
             color: white;
             text-align: center;
             padding: 20px;
@@ -38,9 +41,79 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 1px;
-            background: #f0f0f0;
+            background: #e9e4d8;
         }
         
+        .choice-list {
+            display: grid;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .choice-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            text-align: left;
+            background: #fff;
+            color: #1b1f2a;
+            border: 2px solid #ded8cb;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 16px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .choice-btn:hover:not(:disabled) {
+            border-color: #1d3557;
+            background: #faf8f3;
+        }
+
+        .choice-btn:disabled {
+            cursor: default;
+        }
+
+        .choice-key {
+            flex: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #eef2f8;
+            color: #1d3557;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .choice-btn.correct {
+            border-color: #3a8f5c;
+            background: #eaf4ee;
+        }
+
+        .choice-btn.correct .choice-key {
+            background: #3a8f5c;
+            color: #fff;
+        }
+
+        .choice-btn.wrong {
+            border-color: #d1495b;
+            background: #fbeaec;
+        }
+
+        .choice-btn.wrong .choice-key {
+            background: #d1495b;
+            color: #fff;
+        }
+
+        .choice-feedback {
+            margin-top: 10px;
+            line-height: 1.7;
+        }
+
         .tool-card-link {
             color: inherit;
             text-decoration: none;
@@ -59,7 +132,7 @@
         }
         
         .tool-card:hover {
-            background: #f8f9ff;
+            background: #faf8f3;
             transform: scale(1.02);
         }
         
@@ -70,13 +143,13 @@
         
         .tool-name {
             font-weight: bold;
-            color: #333;
+            color: #1b1f2a;
             margin-bottom: 5px;
         }
         
         .tool-desc {
             font-size: 0.8em;
-            color: #666;
+            color: #5f6675;
         }
         
         .learning-area {
@@ -86,7 +159,7 @@
         }
         
         .back-btn {
-            background: #667eea;
+            background: #1d3557;
             color: white;
             border: none;
             padding: 10px 20px;
@@ -108,13 +181,13 @@
         .input-group input, .input-group select, .input-group textarea {
             width: 100%;
             padding: 10px;
-            border: 2px solid #ddd;
+            border: 2px solid #ded8cb;
             border-radius: 8px;
             font-size: 16px;
         }
         
         .btn {
-            background: #4ecdc4;
+            background: #2a9d8f;
             color: white;
             border: none;
             padding: 12px 24px;
@@ -127,7 +200,7 @@
         }
         
         .btn:hover {
-            background: #45b7aa;
+            background: #23867a;
         }
         
         .btn:active {
@@ -135,7 +208,7 @@
         }
         
         .result-area {
-            background: #f8f9fa;
+            background: #f7f5f0;
             padding: 15px;
             border-radius: 8px;
             margin-top: 15px;
@@ -145,7 +218,7 @@
         .progress-bar {
             width: 100%;
             height: 20px;
-            background: #e0e0e0;
+            background: #e9e4d8;
             border-radius: 10px;
             overflow: hidden;
             margin: 10px 0;
@@ -153,7 +226,7 @@
         
         .progress-fill {
             height: 100%;
-            background: linear-gradient(90deg, #4ecdc4, #44a08d);
+            background: linear-gradient(90deg, #2a9d8f, #23867a);
             width: 0%;
             transition: width 0.3s ease;
         }
@@ -161,7 +234,7 @@
         .timer {
             font-size: 1.5em;
             text-align: center;
-            color: #667eea;
+            color: #1d3557;
             font-weight: bold;
             margin: 15px 0;
         }
@@ -169,13 +242,13 @@
         .score {
             text-align: center;
             font-size: 1.2em;
-            color: #4ecdc4;
+            color: #2a9d8f;
             font-weight: bold;
         }
         
         /* 錯題本專用樣式 */
         .error-item {
-            border: 1px solid #ddd;
+            border: 1px solid #ded8cb;
             padding: 15px;
             margin: 10px 0;
             border-radius: 10px;
@@ -199,11 +272,11 @@
             color: white;
         }
         
-        .subject-math { background: #ff6b6b; }
-        .subject-english { background: #4ecdc4; }
-        .subject-physics { background: #667eea; }
-        .subject-chemistry { background: #feca57; }
-        .subject-other { background: #6c757d; }
+        .subject-math { background: #d1495b; }
+        .subject-english { background: #2a9d8f; }
+        .subject-physics { background: #1d3557; }
+        .subject-chemistry { background: #f2b134; }
+        .subject-other { background: #5f6675; }
         
         .error-stats {
             display: grid;
@@ -214,7 +287,7 @@
         }
         
         .stat-card {
-            background: #f8f9fa;
+            background: #f7f5f0;
             padding: 15px;
             border-radius: 8px;
         }
@@ -222,12 +295,12 @@
         .stat-number {
             font-size: 2em;
             font-weight: bold;
-            color: #667eea;
+            color: #1d3557;
         }
         
         .stat-label {
             font-size: 0.9em;
-            color: #666;
+            color: #5f6675;
         }
         
         .review-schedule {
@@ -249,38 +322,38 @@
         .review-overdue { background: #f8d7da; color: #721c24; }
         
         .difficulty-stars {
-            color: #ffd700;
+            color: #f2b134;
         }
         
         .btn-secondary {
-            background: #6c757d;
+            background: #5f6675;
         }
         
         .btn-success {
-            background: #28a745;
+            background: #3a8f5c;
         }
         
         .btn-danger {
-            background: #dc3545;
+            background: #d1495b;
         }
         
         .tabs {
             display: flex;
             gap: 5px;
             margin: 15px 0;
-            border-bottom: 2px solid #ddd;
+            border-bottom: 2px solid #ded8cb;
         }
         
         .tab {
             padding: 10px 20px;
             cursor: pointer;
             border-radius: 10px 10px 0 0;
-            background: #f8f9fa;
+            background: #f7f5f0;
             transition: all 0.3s;
         }
         
         .tab.active {
-            background: #667eea;
+            background: #1d3557;
             color: white;
         }
         
@@ -293,7 +366,7 @@
         
         .filter-btn {
             padding: 5px 15px;
-            border: 1px solid #ddd;
+            border: 1px solid #ded8cb;
             border-radius: 20px;
             background: white;
             cursor: pointer;
@@ -301,9 +374,9 @@
         }
         
         .filter-btn.active {
-            background: #667eea;
+            background: #1d3557;
             color: white;
-            border-color: #667eea;
+            border-color: #1d3557;
         }
     </style>
 </head>
@@ -377,7 +450,7 @@
             <h2>📝 單字記憶</h2>
             
             <!-- 108課綱單字庫選擇 -->
-            <div style="background: #e3f2fd; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+            <div style="background: #eef2f8; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
                 <h3>📚 108課綱官方單字庫</h3>
                 <div class="input-group">
                     <label>選擇主題：</label>
@@ -416,7 +489,7 @@
                     <p>單字數量：<span id="themeWordCount">0</span> 個</p>
                 </div>
                 
-                <button class="btn" onclick="loadCurriculumWords()" style="background: #1976d2;">載入官方單字</button>
+                <button class="btn" onclick="loadCurriculumWords()" style="background: #2b4a75;">載入官方單字</button>
                 <button class="btn btn-success" onclick="showLearningPath()">智慧學習路徑</button>
             </div>
             
@@ -425,7 +498,7 @@
                 <h4>📊 學習進度</h4>
                 <div class="progress-bar" style="height: 30px; position: relative;">
                     <div class="progress-fill" id="vocabularyProgress" style="width: 0%"></div>
-                    <span style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #333; font-weight: bold;">
+                    <span style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #1b1f2a; font-weight: bold;">
                         <span id="learnedWords">0</span> / <span id="totalWords">0</span>
                     </span>
                 </div>
@@ -455,7 +528,7 @@
             <button class="btn" onclick="addWord()">新增單字</button>
             
             <!-- 批量匯入區 -->
-            <div style="margin: 20px 0; padding: 15px; border: 2px dashed #ddd; border-radius: 10px;">
+            <div style="margin: 20px 0; padding: 15px; border: 2px dashed #ded8cb; border-radius: 10px;">
                 <h3>📥 批量匯入單字</h3>
                 <div class="input-group">
                     <label>匯入格式：英文單字,中文意思[,例句]（每行一組）</label>
@@ -470,7 +543,7 @@
             </div>
             
             <!-- 學習模式選擇 -->
-            <div style="background: #f5f5f5; padding: 15px; border-radius: 10px; margin: 15px 0;">
+            <div style="background: #f7f5f0; padding: 15px; border-radius: 10px; margin: 15px 0;">
                 <h4>🎯 學習模式</h4>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                     <button class="btn" onclick="startWordTest()">📝 單字測驗</button>
@@ -480,8 +553,8 @@
                 </div>
             </div>
             
-            <button class="btn" onclick="showAllWords()" style="background: #28a745;">顯示所有單字</button>
-            <button class="btn" onclick="exportWords()" style="background: #6c757d;">匯出單字</button>
+            <button class="btn" onclick="showAllWords()" style="background: #3a8f5c;">顯示所有單字</button>
+            <button class="btn" onclick="exportWords()" style="background: #5f6675;">匯出單字</button>
             
             <div class="result-area" id="wordResult">
                 <p>目前單字庫：<span id="wordCount">0</span> 個單字</p>
@@ -569,7 +642,7 @@
             
             <button class="btn" onclick="saveNote()">儲存筆記</button>
             <button class="btn" onclick="showNotes()">顯示所有筆記</button>
-            <button class="btn" onclick="exportNotes()" style="background: #6c757d;">匯出筆記</button>
+            <button class="btn" onclick="exportNotes()" style="background: #5f6675;">匯出筆記</button>
             
             <div class="result-area" id="notesResult">
                 <p>筆記會自動儲存在瀏覽器中</p>
@@ -593,8 +666,8 @@
             
             <button class="btn" onclick="addQuestion()">新增問題</button>
             <button class="btn" onclick="startQuiz()">開始問答</button>
-            <button class="btn" onclick="showAllQuestions()" style="background: #28a745;">顯示所有問題</button>
-            <button class="btn" onclick="exportQuestions()" style="background: #6c757d;">匯出題庫</button>
+            <button class="btn" onclick="showAllQuestions()" style="background: #3a8f5c;">顯示所有問題</button>
+            <button class="btn" onclick="exportQuestions()" style="background: #5f6675;">匯出題庫</button>
             
             <div class="result-area" id="quizResult">
                 <p>題庫：<span id="questionCount">0</span> 題</p>
@@ -685,7 +758,7 @@
                 
                 <button class="btn" onclick="addError()">儲存錯題</button>
                 <button class="btn btn-secondary" onclick="clearErrorForm()">清除表單</button>
-                <button class="btn" onclick="importFromQuestions()" style="background: #17a2b8;">從題庫匯入</button>
+                <button class="btn" onclick="importFromQuestions()" style="background: #2a9d8f;">從題庫匯入</button>
             </div>
             
             <!-- 複習錯題頁面 -->
@@ -698,7 +771,7 @@
                 </div>
                 
                 <div id="reviewContent">
-                    <p style="text-align: center; color: #666; margin: 20px 0;">選擇篩選條件開始複習</p>
+                    <p style="text-align: center; color: #5f6675; margin: 20px 0;">選擇篩選條件開始複習</p>
                 </div>
             </div>
             
@@ -753,7 +826,7 @@
             <h2>📖 不規則動詞三態練習</h2>
             
             <!-- 設定區 -->
-            <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+            <div style="background: #f7f5f0; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
                 <div class="input-group">
                     <label>選擇難度：</label>
                     <select id="irregularLevel">
@@ -783,7 +856,7 @@
             </div>
             
             <button class="btn" onclick="startIrregularTest()">開始練習</button>
-            <button class="btn" onclick="showVerbList()" style="background: #28a745;">動詞清單</button>
+            <button class="btn" onclick="showVerbList()" style="background: #3a8f5c;">動詞清單</button>
             
             <div class="result-area" id="irregularResult">
                 <div class="score">
@@ -1224,7 +1297,7 @@
 
         function showLearningPath() {
             const learningPathHTML = `
-                <div style="background: #e8f5e8; padding: 15px; border-radius: 10px; margin: 15px 0;">
+                <div style="background: #eaf4ee; padding: 15px; border-radius: 10px; margin: 15px 0;">
                     <h3>🎯 智慧學習路徑建議</h3>
                     <ol style="padding-left: 20px; margin: 10px 0;">
                         <li><strong>第一階段：</strong>基礎詞彙（家庭、學校、日常活動）</li>
@@ -1232,7 +1305,7 @@
                         <li><strong>第三階段：</strong>擴展詞彙（運動、職業、科技）</li>
                         <li><strong>第四階段：</strong>進階詞彙（天氣、動物、交通）</li>
                     </ol>
-                    <p style="color: #666; font-size: 0.9em;">💡 建議每天學習10-15個新單字，並定期複習舊單字！</p>
+                    <p style="color: #5f6675; font-size: 0.9em;">💡 建議每天學習10-15個新單字，並定期複習舊單字！</p>
                 </div>
             `;
             
@@ -1289,11 +1362,25 @@
             
             // 將例句中的單字用空格代替
             const exampleWithBlank = randomWord.example.replace(new RegExp(randomWord.word, 'gi'), '____');
+
+            const options = makeChoiceOptions(randomWord, 'word');
+            if (options) {
+                renderChoiceQuestion(`
+                    <h3>選出空格中的單字：</h3>
+                    <p style="font-size: 1.2em; color: #1d3557; margin: 12px 0;">${escapeHtml(exampleWithBlank)}</p>
+                    <p style="color: #5f6675;">提示：${escapeHtml(randomWord.meaning)}</p>
+                `, options, String(randomWord.word).trim(), isCorrect => {
+                    randomWord.mastery = isCorrect ? Math.min(100, (randomWord.mastery || 0) + 15) : Math.max(0, (randomWord.mastery || 0) - 5);
+                    playSound(isCorrect ? 'correct' : 'error');
+                    return wordDetailHtml(randomWord);
+                }, 'startExamplePractice');
+                return;
+            }
             
             document.getElementById('wordDisplay').innerHTML = `
                 <h3>請填入正確的單字：</h3>
-                <p style="font-size: 1.2em; color: #667eea; margin: 15px 0;">${exampleWithBlank}</p>
-                <p style="color: #666;">提示：${randomWord.meaning}</p>
+                <p style="font-size: 1.2em; color: #1d3557; margin: 15px 0;">${exampleWithBlank}</p>
+                <p style="color: #5f6675;">提示：${randomWord.meaning}</p>
                 <input type="text" id="exampleAnswer" placeholder="輸入英文單字">
                 <button class="btn" onclick="checkExampleAnswer()">檢查答案</button>
             `;
@@ -1336,8 +1423,8 @@
             
             document.getElementById('wordDisplay').innerHTML = `
                 <h3>請拼出這個單字：</h3>
-                <p style="font-size: 1.5em; color: #667eea; font-weight: bold; margin: 15px 0;">${randomWord.meaning}</p>
-                ${randomWord.example ? `<p style="color: #666; font-style: italic;">"${randomWord.example}"</p>` : ''}
+                <p style="font-size: 1.5em; color: #1d3557; font-weight: bold; margin: 15px 0;">${randomWord.meaning}</p>
+                ${randomWord.example ? `<p style="color: #5f6675; font-style: italic;">"${randomWord.example}"</p>` : ''}
                 <input type="text" id="spellingAnswer" placeholder="輸入英文拼字">
                 <button class="btn" onclick="checkSpellingAnswer()">檢查拼字</button>
             `;
@@ -1384,23 +1471,44 @@
             wordsToReview.sort((a, b) => (a.mastery || 0) - (b.mastery || 0));
             
             currentWordTest = wordsToReview[0];
+
+            const reviewWord = currentWordTest;
+            const options = makeChoiceOptions(reviewWord, 'meaning');
+            if (options) {
+                renderChoiceQuestion(`
+                    <h3>🔄 智慧複習</h3>
+                    <p style="color: #5f6675;">待複習單字：${wordsToReview.length} 個・掌握度 ${reviewWord.mastery || 0}%</p>
+                    <p style="font-size: 1.6em; color: #1d3557; font-weight: bold; margin: 10px 0;">${escapeHtml(reviewWord.word)}</p>
+                `, options, String(reviewWord.meaning).trim(), isCorrect => {
+                    if (isCorrect) {
+                        reviewWord.mastery = Math.min(100, (reviewWord.mastery || 0) + 10);
+                        reviewWord.reviewCount = (reviewWord.reviewCount || 0) + 1;
+                        reviewWord.nextReviewDate = getNextReviewDate(reviewWord.reviewCount);
+                    } else {
+                        reviewWord.mastery = Math.max(0, (reviewWord.mastery || 0) - 5);
+                    }
+                    playSound(isCorrect ? 'correct' : 'error');
+                    return wordDetailHtml(reviewWord);
+                }, 'reviewWords');
+                return;
+            }
             
             document.getElementById('wordDisplay').innerHTML = `
                 <h3>🔄 智慧複習</h3>
-                <p style="color: #666;">待複習單字：${wordsToReview.length} 個</p>
+                <p style="color: #5f6675;">待複習單字：${wordsToReview.length} 個</p>
                 <div style="margin: 20px 0;">
-                    <p style="font-size: 1.5em; color: #667eea; font-weight: bold;">${currentWordTest.word}</p>
+                    <p style="font-size: 1.5em; color: #1d3557; font-weight: bold;">${currentWordTest.word}</p>
                     <div style="margin: 10px 0;">
-                        <span style="font-size: 0.9em; color: #666;">掌握度：</span>
-                        <div style="width: 100%; height: 10px; background: #e0e0e0; border-radius: 5px; display: inline-block; margin: 0 10px; vertical-align: middle;">
-                            <div style="width: ${currentWordTest.mastery || 0}%; height: 100%; background: #4caf50; border-radius: 5px;"></div>
+                        <span style="font-size: 0.9em; color: #5f6675;">掌握度：</span>
+                        <div style="width: 100%; height: 10px; background: #e9e4d8; border-radius: 5px; display: inline-block; margin: 0 10px; vertical-align: middle;">
+                            <div style="width: ${currentWordTest.mastery || 0}%; height: 100%; background: #3a8f5c; border-radius: 5px;"></div>
                         </div>
-                        <span style="font-size: 0.9em; color: #666;">${currentWordTest.mastery || 0}%</span>
+                        <span style="font-size: 0.9em; color: #5f6675;">${currentWordTest.mastery || 0}%</span>
                     </div>
                 </div>
                 <input type="text" id="reviewAnswer" placeholder="輸入中文意思">
                 <button class="btn" onclick="checkReviewAnswer()">檢查答案</button>
-                <button class="btn" onclick="showReviewAnswer()" style="background: #6c757d;">顯示答案</button>
+                <button class="btn" onclick="showReviewAnswer()" style="background: #5f6675;">顯示答案</button>
             `;
             
             document.getElementById('reviewAnswer').focus();
@@ -1555,7 +1663,7 @@
                 
                 <button class="btn" onclick="addError()">儲存錯題</button>
                 <button class="btn btn-secondary" onclick="clearErrorForm()">清除表單</button>
-                <button class="btn" onclick="importFromQuestions()" style="background: #17a2b8;">從題庫匯入</button>
+                <button class="btn" onclick="importFromQuestions()" style="background: #2a9d8f;">從題庫匯入</button>
             `;
         }
 
@@ -1583,7 +1691,7 @@
             const content = document.getElementById('errorListContent');
             
             if (errors.length === 0) {
-                content.innerHTML = '<p style="text-align: center; color: #666; margin: 20px 0;">還沒有錯題記錄</p>';
+                content.innerHTML = '<p style="text-align: center; color: #5f6675; margin: 20px 0;">還沒有錯題記錄</p>';
                 return;
             }
             
@@ -1662,13 +1770,13 @@
             // 顯示複習介面
             targetContainer.innerHTML = `
                 <div class="error-item">
-                    <div style="background: #e3f2fd; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                    <div style="background: #eef2f8; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
                         <h3>📖 複習錯題</h3>
                         <p><strong>科目：</strong>${getSubjectName(error.subject)} - ${error.chapter || '未分類'}</p>
                         <p><strong>難度：</strong>${'⭐'.repeat(error.difficulty)}</p>
                     </div>
                     
-                    <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 15px 0;">
+                    <div style="background: #f7f5f0; padding: 15px; border-radius: 5px; margin: 15px 0;">
                         <h4>題目：</h4>
                         <p style="margin: 10px 0; line-height: 1.5;">${error.question}</p>
                     </div>
@@ -1683,7 +1791,7 @@
                         <button class="btn btn-secondary" onclick="showReviewAnswer(${id})" style="flex: 1;">顯示答案</button>
                     </div>
                     
-                    <button class="btn" onclick="goBackToErrorList()" style="background: #6c757d; margin-top: 10px;">返回列表</button>
+                    <button class="btn" onclick="goBackToErrorList()" style="background: #5f6675; margin-top: 10px;">返回列表</button>
                 </div>
             `;
             
@@ -1789,7 +1897,7 @@
             // 顯示篩選後的錯題
             const content = document.getElementById('errorListContent');
             if (filteredErrors.length === 0) {
-                content.innerHTML = '<p style="text-align: center; color: #666; margin: 20px 0;">沒有相關錯題</p>';
+                content.innerHTML = '<p style="text-align: center; color: #5f6675; margin: 20px 0;">沒有相關錯題</p>';
                 return;
             }
             
@@ -1801,7 +1909,7 @@
             const content = document.getElementById('analysisContent');
             
             if (errors.length === 0) {
-                content.innerHTML = '<p style="text-align: center; color: #666; margin: 20px 0;">還沒有足夠的數據進行分析</p>';
+                content.innerHTML = '<p style="text-align: center; color: #5f6675; margin: 20px 0;">還沒有足夠的數據進行分析</p>';
                 return;
             }
             
@@ -1832,7 +1940,7 @@
                 const avgDiff = (stats.avgDifficulty / stats.total).toFixed(1);
                 
                 html += `
-                    <div style="background: #f8f9fa; padding: 10px; margin: 5px 0; border-radius: 5px;">
+                    <div style="background: #f7f5f0; padding: 10px; margin: 5px 0; border-radius: 5px;">
                         <strong>${getSubjectName(subject)}</strong>
                         <div style="display: flex; justify-content: space-between; margin-top: 5px;">
                             <span>錯題數：${stats.total}</span>
@@ -1948,21 +2056,21 @@
             });
             
             if (todayErrors.length === 0 && overdueErrors.length === 0) {
-                content.innerHTML = '<p style="text-align: center; color: #666; margin: 20px 0;">🎉 今天沒有需要複習的錯題！</p>';
+                content.innerHTML = '<p style="text-align: center; color: #5f6675; margin: 20px 0;">🎉 今天沒有需要複習的錯題！</p>';
                 return;
             }
             
             let html = '';
             
             if (overdueErrors.length > 0) {
-                html += `<h4 style="color: #dc3545;">⚠️ 逾期未複習 (${overdueErrors.length})</h4>`;
+                html += `<h4 style="color: #d1495b;">⚠️ 逾期未複習 (${overdueErrors.length})</h4>`;
                 overdueErrors.forEach(error => {
                     html += createReviewCard(error);
                 });
             }
             
             if (todayErrors.length > 0) {
-                html += `<h4 style="color: #28a745;">📅 今日複習 (${todayErrors.length})</h4>`;
+                html += `<h4 style="color: #3a8f5c;">📅 今日複習 (${todayErrors.length})</h4>`;
                 todayErrors.forEach(error => {
                     html += createReviewCard(error);
                 });
@@ -1978,10 +2086,10 @@
                 <div class="error-item">
                     <div class="error-item-header">
                         <span class="subject-tag subject-${error.subject}">${getSubjectName(error.subject)}</span>
-                        <span style="font-size: 0.85em; color: #666;">建立於 ${daysSinceCreated} 天前</span>
+                        <span style="font-size: 0.85em; color: #5f6675;">建立於 ${daysSinceCreated} 天前</span>
                     </div>
                     <p><strong>${error.chapter || '未分類'}</strong></p>
-                    <p style="color: #666; font-size: 0.9em;">已複習 ${error.reviews} 次</p>
+                    <p style="color: #5f6675; font-size: 0.9em;">已複習 ${error.reviews} 次</p>
                     <button class="btn" onclick="reviewError(${error.id})" style="margin-top: 10px; width: 100%;">開始複習</button>
                 </div>
             `;
@@ -2006,7 +2114,7 @@
             const pendingReviews = errors.filter(e => !e.mastered && e.nextReviewDate);
             
             if (pendingReviews.length === 0) {
-                content.innerHTML = '<p style="text-align: center; color: #666; margin: 20px 0;">沒有待複習的錯題</p>';
+                content.innerHTML = '<p style="text-align: center; color: #5f6675; margin: 20px 0;">沒有待複習的錯題</p>';
                 return;
             }
             
@@ -2215,25 +2323,25 @@
             // 顯示108課綱分類單字
             Object.keys(wordsByTheme).forEach(theme => {
                 const themeName = curriculum108[theme].name;
-                html += `<h4 style="color: #1976d2; margin-top: 15px;">📚 ${themeName}</h4>`;
+                html += `<h4 style="color: #2b4a75; margin-top: 15px;">📚 ${themeName}</h4>`;
                 
                 wordsByTheme[theme].forEach(item => {
-                    const masteryColor = item.mastery >= 80 ? '#4caf50' : item.mastery >= 50 ? '#ff9800' : '#f44336';
+                    const masteryColor = item.mastery >= 80 ? '#3a8f5c' : item.mastery >= 50 ? '#e09b1a' : '#d1495b';
                     html += `
-                        <div style="border: 1px solid #ddd; padding: 10px; margin: 5px 0; border-radius: 5px;">
+                        <div style="border: 1px solid #ded8cb; padding: 10px; margin: 5px 0; border-radius: 5px;">
                             <div style="display: flex; justify-content: space-between; align-items: center;">
                                 <div style="flex: 1;">
                                     <strong>${item.word}</strong> - ${item.meaning}
-                                    ${item.example ? `<div style="color: #666; font-size: 0.9em; margin-top: 5px;">例句：${item.example}</div>` : ''}
+                                    ${item.example ? `<div style="color: #5f6675; font-size: 0.9em; margin-top: 5px;">例句：${item.example}</div>` : ''}
                                     <div style="display: flex; align-items: center; margin-top: 5px;">
-                                        <span style="font-size: 0.85em; color: #666;">掌握度：</span>
-                                        <div style="width: 100px; height: 10px; background: #e0e0e0; border-radius: 5px; margin: 0 10px;">
+                                        <span style="font-size: 0.85em; color: #5f6675;">掌握度：</span>
+                                        <div style="width: 100px; height: 10px; background: #e9e4d8; border-radius: 5px; margin: 0 10px;">
                                             <div style="width: ${item.mastery || 0}%; height: 100%; background: ${masteryColor}; border-radius: 5px;"></div>
                                         </div>
                                         <span style="font-size: 0.85em; color: ${masteryColor};">${item.mastery || 0}%</span>
                                     </div>
                                 </div>
-                                <button onclick="deleteWord(${item.index})" style="background: #ff6b6b; color: white; border: none; padding: 5px 10px; border-radius: 3px; font-size: 12px;">刪除</button>
+                                <button onclick="deleteWord(${item.index})" style="background: #d1495b; color: white; border: none; padding: 5px 10px; border-radius: 3px; font-size: 12px;">刪除</button>
                             </div>
                         </div>
                     `;
@@ -2242,24 +2350,24 @@
             
             // 顯示自訂單字
             if (noThemeWords.length > 0) {
-                html += `<h4 style="color: #666; margin-top: 15px;">📝 自訂單字</h4>`;
+                html += `<h4 style="color: #5f6675; margin-top: 15px;">📝 自訂單字</h4>`;
                 noThemeWords.forEach(item => {
-                    const masteryColor = item.mastery >= 80 ? '#4caf50' : item.mastery >= 50 ? '#ff9800' : '#f44336';
+                    const masteryColor = item.mastery >= 80 ? '#3a8f5c' : item.mastery >= 50 ? '#e09b1a' : '#d1495b';
                     html += `
-                        <div style="border: 1px solid #ddd; padding: 10px; margin: 5px 0; border-radius: 5px;">
+                        <div style="border: 1px solid #ded8cb; padding: 10px; margin: 5px 0; border-radius: 5px;">
                             <div style="display: flex; justify-content: space-between; align-items: center;">
                                 <div style="flex: 1;">
                                     <strong>${item.word}</strong> - ${item.meaning}
-                                    ${item.example ? `<div style="color: #666; font-size: 0.9em; margin-top: 5px;">例句：${item.example}</div>` : ''}
+                                    ${item.example ? `<div style="color: #5f6675; font-size: 0.9em; margin-top: 5px;">例句：${item.example}</div>` : ''}
                                     <div style="display: flex; align-items: center; margin-top: 5px;">
-                                        <span style="font-size: 0.85em; color: #666;">掌握度：</span>
-                                        <div style="width: 100px; height: 10px; background: #e0e0e0; border-radius: 5px; margin: 0 10px;">
+                                        <span style="font-size: 0.85em; color: #5f6675;">掌握度：</span>
+                                        <div style="width: 100px; height: 10px; background: #e9e4d8; border-radius: 5px; margin: 0 10px;">
                                             <div style="width: ${item.mastery || 0}%; height: 100%; background: ${masteryColor}; border-radius: 5px;"></div>
                                         </div>
                                         <span style="font-size: 0.85em; color: ${masteryColor};">${item.mastery || 0}%</span>
                                     </div>
                                 </div>
-                                <button onclick="deleteWord(${item.index})" style="background: #ff6b6b; color: white; border: none; padding: 5px 10px; border-radius: 3px; font-size: 12px;">刪除</button>
+                                <button onclick="deleteWord(${item.index})" style="background: #d1495b; color: white; border: none; padding: 5px 10px; border-radius: 3px; font-size: 12px;">刪除</button>
                             </div>
                         </div>
                     `;
@@ -2310,6 +2418,73 @@
             document.body.removeChild(link);
         }
 
+        // ===== 選擇題共用 =====
+        function escapeHtml(text) {
+            return String(text == null ? '' : text).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
+        }
+
+        function shuffleArray(list) {
+            const arr = list.slice();
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // 從單字庫挑 3 個干擾選項；不足 4 個不同選項時回傳 null（改用填寫模式）
+        function makeChoiceOptions(target, field) {
+            const answer = String(target[field] || '').trim();
+            if (!answer) return null;
+            const seen = new Set([answer.toLowerCase()]);
+            const distractors = [];
+            shuffleArray(vocabulary).forEach(item => {
+                const value = String(item[field] || '').trim();
+                if (value && !seen.has(value.toLowerCase()) && distractors.length < 3) {
+                    seen.add(value.toLowerCase());
+                    distractors.push(value);
+                }
+            });
+            if (distractors.length < 3) return null;
+            return shuffleArray([answer].concat(distractors));
+        }
+
+        // 顯示一題選擇題；onAnswer(isCorrect) 負責更新熟練度，回傳要顯示的說明 HTML
+        function renderChoiceQuestion(questionHtml, options, answer, onAnswer, nextFnName) {
+            const keys = ['A', 'B', 'C', 'D'];
+            document.getElementById('wordDisplay').innerHTML = questionHtml + `
+                <div class="choice-list">
+                    ${options.map((opt, i) => `<button type="button" class="choice-btn" data-index="${i}"><span class="choice-key">${keys[i]}</span><span>${escapeHtml(opt)}</span></button>`).join('')}
+                </div>
+                <div class="choice-feedback" id="choiceFeedback"></div>
+            `;
+            const buttons = document.querySelectorAll('#wordDisplay .choice-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const picked = options[Number(btn.dataset.index)];
+                    const isCorrect = picked === answer;
+                    buttons.forEach(b => {
+                        b.disabled = true;
+                        if (options[Number(b.dataset.index)] === answer) b.classList.add('correct');
+                    });
+                    if (!isCorrect) btn.classList.add('wrong');
+                    const detail = onAnswer(isCorrect);
+                    localStorage.setItem('vocabulary', JSON.stringify(vocabulary));
+                    updateLearningProgress();
+                    document.getElementById('choiceFeedback').innerHTML = `
+                        <h3>${isCorrect ? '✅ 正確！' : '❌ 再記一次'}</h3>
+                        ${detail}
+                        <button class="btn" onclick="${nextFnName}()">下一題</button>
+                    `;
+                });
+            });
+        }
+
+        function wordDetailHtml(word) {
+            return `<p><strong>${escapeHtml(word.word)}</strong> = ${escapeHtml(word.meaning)}</p>` +
+                (word.example ? `<p style="margin-top: 6px; font-style: italic; color: #5f6675;">"${escapeHtml(word.example)}"</p>` : '');
+        }
+
         function startWordTest() {
             if (vocabulary.length === 0) {
                 alert('請先新增一些單字！');
@@ -2318,10 +2493,24 @@
             
             const randomWord = vocabulary[Math.floor(Math.random() * vocabulary.length)];
             currentWordTest = randomWord;
+
+            const options = makeChoiceOptions(randomWord, 'meaning');
+            if (options) {
+                renderChoiceQuestion(`
+                    <h3>這個單字是什麼意思？</h3>
+                    <p style="font-size: 1.6em; color: #1d3557; font-weight: bold; margin: 10px 0;">${escapeHtml(randomWord.word)}</p>
+                `, options, String(randomWord.meaning).trim(), isCorrect => {
+                    randomWord.learned = true;
+                    randomWord.mastery = isCorrect ? Math.min(100, (randomWord.mastery || 0) + 10) : Math.max(0, (randomWord.mastery || 0) - 5);
+                    playSound(isCorrect ? 'correct' : 'error');
+                    return wordDetailHtml(randomWord);
+                }, 'startWordTest');
+                return;
+            }
             
             document.getElementById('wordDisplay').innerHTML = `
                 <h3>請寫出以下單字的中文意思：</h3>
-                <p style="font-size: 1.5em; color: #667eea; font-weight: bold;">${randomWord.word}</p>
+                <p style="font-size: 1.5em; color: #1d3557; font-weight: bold;">${randomWord.word}</p>
                 <input type="text" id="wordTestAnswer" placeholder="輸入中文意思">
                 <button class="btn" onclick="checkWordAnswer()">檢查答案</button>
             `;
@@ -2512,15 +2701,15 @@
             let html = '<h3>所有筆記：</h3><div style="max-height: 400px; overflow-y: auto;">';
             notes.forEach((note, index) => {
                 html += `
-                    <div style="border: 1px solid #ddd; padding: 15px; margin: 10px 0; border-radius: 8px; background: #fafafa;">
+                    <div style="border: 1px solid #ded8cb; padding: 15px; margin: 10px 0; border-radius: 8px; background: #f7f5f0;">
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
-                            <h4 style="margin: 0; color: #333;">${note.title}</h4>
-                            <button onclick="deleteNote(${index})" style="background: #ff6b6b; color: white; border: none; padding: 5px 10px; border-radius: 3px; font-size: 12px;">刪除</button>
+                            <h4 style="margin: 0; color: #1b1f2a;">${note.title}</h4>
+                            <button onclick="deleteNote(${index})" style="background: #d1495b; color: white; border: none; padding: 5px 10px; border-radius: 3px; font-size: 12px;">刪除</button>
                         </div>
                         <div style="background: white; padding: 10px; border-radius: 5px; margin: 10px 0;">
                             <p style="margin: 0; white-space: pre-wrap;">${note.content}</p>
                         </div>
-                        <small style="color: #666;">建立時間：${note.date}</small>
+                        <small style="color: #5f6675;">建立時間：${note.date}</small>
                     </div>
                 `;
             });
@@ -2591,7 +2780,7 @@
             
             document.getElementById('quizDisplay').innerHTML = `
                 <h3>問題：</h3>
-                <p style="font-size: 1.2em; color: #667eea;">${randomQuestion.question}</p>
+                <p style="font-size: 1.2em; color: #1d3557;">${randomQuestion.question}</p>
                 <input type="text" id="quizAnswer" placeholder="輸入答案">
                 <button class="btn" onclick="checkQuizAnswer()">檢查答案</button>
             `;
@@ -2621,13 +2810,13 @@
             let html = '<h3>所有問題列表：</h3><div style="max-height: 400px; overflow-y: auto;">';
             questions.forEach((item, index) => {
                 html += `
-                    <div style="border: 1px solid #ddd; padding: 10px; margin: 5px 0; border-radius: 5px;">
+                    <div style="border: 1px solid #ded8cb; padding: 10px; margin: 5px 0; border-radius: 5px;">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <div style="flex: 1;">
                                 <p><strong>問題：</strong>${item.question}</p>
                                 <p><strong>答案：</strong>${item.answer}</p>
                             </div>
-                            <button onclick="deleteQuestion(${index})" style="background: #ff6b6b; color: white; border: none; padding: 5px 10px; border-radius: 3px; font-size: 12px;">刪除</button>
+                            <button onclick="deleteQuestion(${index})" style="background: #d1495b; color: white; border: none; padding: 5px 10px; border-radius: 3px; font-size: 12px;">刪除</button>
                         </div>
                     </div>
                 `;
@@ -2680,12 +2869,12 @@
             }
             
             let html = '<h3>從題庫選擇錯題</h3>';
-            html += '<p style="color: #666; margin-bottom: 15px;">選擇想要加入錯題本的問題：</p>';
+            html += '<p style="color: #5f6675; margin-bottom: 15px;">選擇想要加入錯題本的問題：</p>';
             html += '<div style="max-height: 300px; overflow-y: auto;">';
             
             questions.forEach((item, index) => {
                 html += `
-                    <div style="border: 1px solid #ddd; padding: 10px; margin: 5px 0; border-radius: 5px; cursor: pointer;" onclick="selectQuestionForError(${index})">
+                    <div style="border: 1px solid #ded8cb; padding: 10px; margin: 5px 0; border-radius: 5px; cursor: pointer;" onclick="selectQuestionForError(${index})">
                         <p><strong>問題：</strong>${item.question}</p>
                         <p><strong>答案：</strong>${item.answer}</p>
                         <button class="btn" style="margin-top: 5px; padding: 5px 15px;">選擇此題</button>
@@ -2756,7 +2945,7 @@
                 
                 <button class="btn" onclick="addError()">儲存錯題</button>
                 <button class="btn btn-secondary" onclick="clearErrorForm()">清除表單</button>
-                <button class="btn" onclick="importFromQuestions()" style="background: #17a2b8;">從題庫匯入</button>
+                <button class="btn" onclick="importFromQuestions()" style="background: #2a9d8f;">從題庫匯入</button>
             `;
             
             alert('已將題目填入表單，請完善其他資訊後儲存！');
@@ -2787,10 +2976,10 @@
             let html = '<h3>學習目標：</h3>';
             goals.forEach((goal, index) => {
                 html += `
-                    <div style="border: 1px solid #ddd; padding: 10px; margin: 10px 0; border-radius: 5px; ${goal.completed ? 'background: #e8f5e8;' : ''}">
+                    <div style="border: 1px solid #ded8cb; padding: 10px; margin: 10px 0; border-radius: 5px; ${goal.completed ? 'background: #eaf4ee;' : ''}">
                         <p style="${goal.completed ? 'text-decoration: line-through;' : ''}">${goal.goal}</p>
                         <small>設定日期：${goal.date}</small>
-                        <button onclick="toggleGoal(${index})" style="float: right; background: ${goal.completed ? '#28a745' : '#007bff'}; color: white; border: none; padding: 5px 10px; border-radius: 3px;">
+                        <button onclick="toggleGoal(${index})" style="float: right; background: ${goal.completed ? '#3a8f5c' : '#2b4a75'}; color: white; border: none; padding: 5px 10px; border-radius: 3px;">
                             ${goal.completed ? '已完成' : '標記完成'}
                         </button>
                     </div>
@@ -2863,14 +3052,14 @@
             document.getElementById('irregularDisplay').innerHTML = `
                 <div style="text-align: center; margin: 20px 0;">
                     <h3>${hint}</h3>
-                    <div style="font-size: 2em; color: #667eea; font-weight: bold; margin: 15px 0;">
+                    <div style="font-size: 2em; color: #1d3557; font-weight: bold; margin: 15px 0;">
                         ${question}
                     </div>
-                    <p style="color: #666; font-size: 0.9em;">意思：${randomVerb.meaning}</p>
+                    <p style="color: #5f6675; font-size: 0.9em;">意思：${randomVerb.meaning}</p>
                     <input type="text" id="irregularAnswer" placeholder="輸入答案" style="font-size: 18px; text-align: center; margin: 10px 0;">
                     <br>
                     <button class="btn" onclick="checkIrregularAnswer()">檢查答案</button>
-                    <button class="btn" onclick="showAnswer()" style="background: #6c757d;">顯示答案</button>
+                    <button class="btn" onclick="showAnswer()" style="background: #5f6675;">顯示答案</button>
                 </div>
             `;
             
@@ -2912,26 +3101,26 @@
             document.getElementById('irregularDisplay').innerHTML = `
                 <div style="text-align: center;">
                     <h3>${resultIcon}</h3>
-                    <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin: 15px 0;">
+                    <div style="background: #f7f5f0; padding: 15px; border-radius: 10px; margin: 15px 0;">
                         <h4>${verb.meaning}</h4>
                         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 10px 0;">
                             <div>
                                 <strong>原形</strong><br>
-                                <span style="color: #007bff;">${verb.base}</span>
+                                <span style="color: #2b4a75;">${verb.base}</span>
                             </div>
                             <div>
                                 <strong>過去式</strong><br>
-                                <span style="color: #28a745;">${verb.past}</span>
+                                <span style="color: #3a8f5c;">${verb.past}</span>
                             </div>
                             <div>
                                 <strong>過去分詞</strong><br>
-                                <span style="color: #dc3545;">${verb.pp}</span>
+                                <span style="color: #d1495b;">${verb.pp}</span>
                             </div>
                         </div>
-                        ${!isCorrect && !showedAnswer ? `<p style="color: #666;">你的答案：${userAnswer}</p>` : ''}
+                        ${!isCorrect && !showedAnswer ? `<p style="color: #5f6675;">你的答案：${userAnswer}</p>` : ''}
                     </div>
                     <button class="btn" onclick="continueIrregularTest()">下一題</button>
-                    <button class="btn" onclick="startIrregularTest()" style="background: #28a745;">重新開始</button>
+                    <button class="btn" onclick="startIrregularTest()" style="background: #3a8f5c;">重新開始</button>
                 </div>
             `;
         }
@@ -2963,34 +3152,34 @@
             const abcVerbs = verbList.filter(v => v.base !== v.past && v.past !== v.pp && v.base !== v.pp);
             
             if (aaaVerbs.length > 0) {
-                html += '<h4 style="color: #007bff;">AAA型（三態相同）</h4>';
+                html += '<h4 style="color: #2b4a75;">AAA型（三態相同）</h4>';
                 aaaVerbs.forEach(verb => {
-                    html += `<div style="border: 1px solid #ddd; padding: 8px; margin: 5px 0; border-radius: 5px;">
-                        <strong>${verb.base}</strong> - ${verb.past} - ${verb.pp} <span style="color: #666;">(${verb.meaning})</span>
+                    html += `<div style="border: 1px solid #ded8cb; padding: 8px; margin: 5px 0; border-radius: 5px;">
+                        <strong>${verb.base}</strong> - ${verb.past} - ${verb.pp} <span style="color: #5f6675;">(${verb.meaning})</span>
                     </div>`;
                 });
             }
             
             if (abbVerbs.length > 0) {
-                html += '<h4 style="color: #28a745;">ABB型（過去式=過去分詞）</h4>';
+                html += '<h4 style="color: #3a8f5c;">ABB型（過去式=過去分詞）</h4>';
                 abbVerbs.forEach(verb => {
-                    html += `<div style="border: 1px solid #ddd; padding: 8px; margin: 5px 0; border-radius: 5px;">
-                        <strong>${verb.base}</strong> - ${verb.past} - ${verb.pp} <span style="color: #666;">(${verb.meaning})</span>
+                    html += `<div style="border: 1px solid #ded8cb; padding: 8px; margin: 5px 0; border-radius: 5px;">
+                        <strong>${verb.base}</strong> - ${verb.past} - ${verb.pp} <span style="color: #5f6675;">(${verb.meaning})</span>
                     </div>`;
                 });
             }
             
             if (abcVerbs.length > 0) {
-                html += '<h4 style="color: #dc3545;">ABC型（三態皆不同）</h4>';
+                html += '<h4 style="color: #d1495b;">ABC型（三態皆不同）</h4>';
                 abcVerbs.forEach(verb => {
-                    html += `<div style="border: 1px solid #ddd; padding: 8px; margin: 5px 0; border-radius: 5px;">
-                        <strong>${verb.base}</strong> - ${verb.past} - ${verb.pp} <span style="color: #666;">(${verb.meaning})</span>
+                    html += `<div style="border: 1px solid #ded8cb; padding: 8px; margin: 5px 0; border-radius: 5px;">
+                        <strong>${verb.base}</strong> - ${verb.past} - ${verb.pp} <span style="color: #5f6675;">(${verb.meaning})</span>
                     </div>`;
                 });
             }
             
             html += '</div>';
-            html += `<p style="margin-top: 15px; color: #666; font-size: 0.9em;">
+            html += `<p style="margin-top: 15px; color: #5f6675; font-size: 0.9em;">
                 💡 學習技巧：先掌握型態分組，AAA型最容易，ABC型需要多練習！
             </p>`;
             
