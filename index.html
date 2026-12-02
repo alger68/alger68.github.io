@@ -114,6 +114,10 @@
             line-height: 1.7;
         }
 
+        .input-group input[type="checkbox"] {
+            width: auto;
+        }
+
         .tool-card-link {
             color: inherit;
             text-decoration: none;
@@ -653,7 +657,56 @@
         <div id="quiz" class="learning-area">
             <button class="back-btn" onclick="showMain()">← 返回主選單</button>
             <h2>🎯 隨機問答</h2>
-            
+
+            <!-- 依年級匯入題庫 -->
+            <div style="background: #eef2f8; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                <h3>📥 依年級匯入會考練習題</h3>
+                <p style="color: #5f6675; font-size: 0.9em; margin: 4px 0 10px;">722 題四選一原創練習題，含詳解。</p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="input-group">
+                        <label>年級：</label>
+                        <select id="bankGrade">
+                            <option value="7">七年級</option>
+                            <option value="8">八年級</option>
+                            <option value="9">九年級</option>
+                            <option value="all">全部年級</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>科目：</label>
+                        <select id="bankSubject">
+                            <option value="all">五科全部</option>
+                            <option value="chinese">國文</option>
+                            <option value="english">英文</option>
+                            <option value="math">數學</option>
+                            <option value="science">自然</option>
+                            <option value="social">社會</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>題數：</label>
+                    <select id="bankCount">
+                        <option value="20">隨機 20 題</option>
+                        <option value="50">隨機 50 題</option>
+                        <option value="all">符合條件全部</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="importQuestionBank()" style="background: #2b4a75;">匯入題目</button>
+                <p id="bankStatus" style="color: #5f6675; font-size: 0.9em;"></p>
+            </div>
+
+            <div class="input-group">
+                <label>練習範圍：</label>
+                <select id="quizScope">
+                    <option value="all">全部題目</option>
+                    <option value="7">七年級</option>
+                    <option value="8">八年級</option>
+                    <option value="9">九年級</option>
+                    <option value="custom">我自己新增的</option>
+                </select>
+            </div>
+
             <div class="input-group">
                 <label>新增問題：</label>
                 <input type="text" id="newQuestion" placeholder="輸入問題">
@@ -846,6 +899,14 @@
                     </select>
                 </div>
                 
+                <div class="input-group">
+                    <label>作答方式：</label>
+                    <select id="irregularAnswerMode">
+                        <option value="choice">選擇題（四選一）</option>
+                        <option value="typing">手寫拼字</option>
+                    </select>
+                </div>
+
                 <div class="input-group">
                     <label>音效設定：</label>
                     <label style="display: flex; align-items: center; margin-top: 5px;">
@@ -2769,14 +2830,130 @@
             }
         }
 
+        const SUBJECT_NAMES = {chinese: '國文', english: '英文', math: '數學', science: '自然', social: '社會'};
+        const GRADE_NAMES = {7: '七年級', 8: '八年級', 9: '九年級'};
+
+        async function importQuestionBank() {
+            const grade = document.getElementById('bankGrade').value;
+            const subject = document.getElementById('bankSubject').value;
+            const count = document.getElementById('bankCount').value;
+            const status = document.getElementById('bankStatus');
+            status.textContent = '載入中…';
+            try {
+                const res = await fetch('quiz-bank/jhsee-questions.json', {cache: 'no-cache'});
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const bank = await res.json();
+                const existing = new Set(questions.filter(q => q.bankId).map(q => q.bankId));
+                const matched = bank.questions.filter(q =>
+                    (grade === 'all' || String(q.grade) === grade) &&
+                    (subject === 'all' || q.subject === subject));
+                const fresh = shuffleArray(matched.filter(q => !existing.has(q.id)));
+                const picked = count === 'all' ? fresh : fresh.slice(0, Number(count));
+                picked.forEach(q => {
+                    const item = {
+                        question: q.question,
+                        answer: q.choices[q.answer],
+                        choices: q.choices,
+                        explanation: q.explanation || '',
+                        subject: q.subject,
+                        grade: q.grade,
+                        topic: q.topic || '',
+                        bankId: q.id
+                    };
+                    if (q.passage) item.passage = q.passage;
+                    questions.push(item);
+                });
+                localStorage.setItem('questions', JSON.stringify(questions));
+                document.getElementById('questionCount').textContent = questions.length;
+                const skipped = matched.length - fresh.length;
+                status.textContent = `已匯入 ${picked.length} 題` + (skipped ? `（${skipped} 題之前匯入過，已略過）` : '') + `，題庫共 ${questions.length} 題。`;
+            } catch (e) {
+                status.textContent = '匯入失敗，請確認網路連線後再試一次。';
+            }
+        }
+
+        function quizPool() {
+            const scope = document.getElementById('quizScope') ? document.getElementById('quizScope').value : 'all';
+            if (scope === 'all') return questions;
+            if (scope === 'custom') return questions.filter(q => !q.bankId);
+            return questions.filter(q => String(q.grade) === scope);
+        }
+
+        // 題目自帶選項就用它；否則從其他題目的答案挑 3 個當干擾選項
+        function quizChoices(item) {
+            if (Array.isArray(item.choices) && item.choices.length >= 2) return item.choices.slice();
+            const answer = String(item.answer).trim();
+            const seen = new Set([answer.toLowerCase()]);
+            const distractors = [];
+            shuffleArray(questions).forEach(q => {
+                const value = String(q.answer || '').trim();
+                if (value && !seen.has(value.toLowerCase()) && distractors.length < 3) {
+                    seen.add(value.toLowerCase());
+                    distractors.push(value);
+                }
+            });
+            return distractors.length < 3 ? null : shuffleArray([answer].concat(distractors));
+        }
+
+        // 通用四選一畫面（不寫入單字庫）
+        function renderGenericChoice(containerId, questionHtml, options, answer, onAnswer) {
+            const keys = ['A', 'B', 'C', 'D', 'E', 'F'];
+            const box = document.getElementById(containerId);
+            box.innerHTML = questionHtml + `
+                <div class="choice-list">
+                    ${options.map((opt, i) => `<button type="button" class="choice-btn" data-index="${i}"><span class="choice-key">${keys[i]}</span><span>${escapeHtml(opt)}</span></button>`).join('')}
+                </div>
+                <div class="choice-feedback"></div>
+            `;
+            const buttons = box.querySelectorAll('.choice-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const picked = options[Number(btn.dataset.index)];
+                    const isCorrect = picked === answer;
+                    buttons.forEach(b => {
+                        b.disabled = true;
+                        if (options[Number(b.dataset.index)] === answer) b.classList.add('correct');
+                    });
+                    if (!isCorrect) btn.classList.add('wrong');
+                    box.querySelector('.choice-feedback').innerHTML = onAnswer(isCorrect, picked);
+                });
+            });
+        }
+
         function startQuiz() {
             if (questions.length === 0) {
-                alert('請先新增一些問題！');
+                alert('請先新增問題，或用上方「依年級匯入」載入題目！');
+                return;
+            }
+            const pool = quizPool();
+            if (pool.length === 0) {
+                alert('這個練習範圍還沒有題目，請先匯入或換一個範圍。');
                 return;
             }
             
-            const randomQuestion = questions[Math.floor(Math.random() * questions.length)];
+            const randomQuestion = pool[Math.floor(Math.random() * pool.length)];
             currentQuiz = randomQuestion;
+
+            const options = quizChoices(randomQuestion);
+            if (options) {
+                const meta = randomQuestion.subject
+                    ? `<p style="color: #5f6675; font-size: 0.85em;">${GRADE_NAMES[randomQuestion.grade] || ''}・${SUBJECT_NAMES[randomQuestion.subject] || ''}${randomQuestion.topic ? '・' + escapeHtml(randomQuestion.topic) : ''}</p>`
+                    : '';
+                renderGenericChoice('quizDisplay', `
+                    ${meta}
+                    ${randomQuestion.passage ? `<p style="background: #f7f5f0; padding: 10px; border-radius: 8px; margin: 8px 0; line-height: 1.7;">${escapeHtml(randomQuestion.passage)}</p>` : ''}
+                    <p style="font-size: 1.15em; color: #1d3557; font-weight: bold; line-height: 1.6; margin: 8px 0;">${escapeHtml(randomQuestion.question)}</p>
+                `, options, String(randomQuestion.answer).trim(), isCorrect => {
+                    playSound(isCorrect ? 'correct' : 'error');
+                    return `
+                        <h3>${isCorrect ? '✅ 正確！' : '❌ 再想想'}</h3>
+                        <p><strong>正確答案：</strong>${escapeHtml(randomQuestion.answer)}</p>
+                        ${randomQuestion.explanation ? `<p style="margin-top: 6px; line-height: 1.7;"><strong>詳解：</strong>${escapeHtml(randomQuestion.explanation)}</p>` : ''}
+                        <button class="btn" onclick="startQuiz()">下一題</button>
+                    `;
+                });
+                return;
+            }
             
             document.getElementById('quizDisplay').innerHTML = `
                 <h3>問題：</h3>
@@ -3008,6 +3185,32 @@
             }
         }
 
+        function regularize(base) {
+            const b = String(base).split('/')[0].trim();
+            if (/e$/.test(b)) return b + 'd';
+            if (/[^aeiou]y$/.test(b)) return b.slice(0, -1) + 'ied';
+            return b + 'ed';
+        }
+
+        function irregularChoices(verb, mode, verbList) {
+            const answer = mode === 'past' ? verb.past : mode === 'pp' ? verb.pp : verb.base;
+            const candidates = mode === 'base'
+                ? [verb.pp]
+                : [regularize(verb.base), mode === 'past' ? verb.pp : verb.past, verb.base];
+            const field = mode === 'past' ? 'past' : mode === 'pp' ? 'pp' : 'base';
+            shuffleArray(verbList).forEach(v => candidates.push(v[field]));
+            const seen = new Set([String(answer).toLowerCase()]);
+            const distractors = [];
+            candidates.forEach(c => {
+                const value = String(c || '').trim();
+                if (value && !seen.has(value.toLowerCase()) && distractors.length < 3) {
+                    seen.add(value.toLowerCase());
+                    distractors.push(value);
+                }
+            });
+            return shuffleArray([answer].concat(distractors));
+        }
+
         function startIrregularTest() {
             const level = document.getElementById('irregularLevel').value;
             const mode = document.getElementById('practiceMode').value;
@@ -3048,6 +3251,33 @@
                 answer,
                 mode
             };
+
+            const answerModeEl = document.getElementById('irregularAnswerMode');
+            if (!answerModeEl || answerModeEl.value === 'choice') {
+                const options = irregularChoices(randomVerb, mode, verbList);
+                renderGenericChoice('irregularDisplay', `
+                    <div style="text-align: center; margin: 10px 0;">
+                        <h3>${hint.replace('請寫出', '選出')}</h3>
+                        <div style="font-size: 2em; color: #1d3557; font-weight: bold; margin: 12px 0;">${escapeHtml(question)}</div>
+                        <p style="color: #5f6675; font-size: 0.9em;">意思：${escapeHtml(randomVerb.meaning)}</p>
+                    </div>
+                `, options, answer, isCorrect => {
+                    irregularScore.total++;
+                    if (isCorrect) irregularScore.correct++;
+                    playSound(isCorrect ? 'correct' : 'error');
+                    updateIrregularScore();
+                    return `
+                        <h3 style="text-align: center;">${isCorrect ? '✅ 正確！' : '❌ 再記一次'}</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; text-align: center; background: #f7f5f0; padding: 12px; border-radius: 10px; margin: 10px 0;">
+                            <div><strong>原形</strong><br><span style="color: #2b4a75;">${escapeHtml(randomVerb.base)}</span></div>
+                            <div><strong>過去式</strong><br><span style="color: #3a8f5c;">${escapeHtml(randomVerb.past)}</span></div>
+                            <div><strong>過去分詞</strong><br><span style="color: #d1495b;">${escapeHtml(randomVerb.pp)}</span></div>
+                        </div>
+                        <button class="btn" onclick="continueIrregularTest()">下一題</button>
+                    `;
+                });
+                return;
+            }
             
             document.getElementById('irregularDisplay').innerHTML = `
                 <div style="text-align: center; margin: 20px 0;">
