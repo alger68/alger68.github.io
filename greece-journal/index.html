@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Jenny 的希臘私房旅遊誌與互動路線地圖（手機優化版）</title>
+  <title>希臘私房旅遊誌與互動路線地圖（手機優化版）</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
@@ -398,7 +398,7 @@
     .tag-private { background: #0B3B60; color: #fff; }
     .place-card h3 { font-size: 1.02rem; color: var(--aegean-deep); line-height: 1.35; }
     .card-subtitle { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; }
-    .jenny-note {
+    .private-note {
       background: var(--stone-bg);
       border-left: 3px solid var(--aegean-blue);
       padding: 7px 10px;
@@ -540,13 +540,13 @@
       <div class="hero-badge-group">
         <div class="dome-emblem"><span>🏛️</span></div>
         <div class="hero-title">
-          <h1>Jenny 的希臘私房旅遊誌與互動地圖</h1>
+          <h1>希臘私房旅遊誌與互動地圖</h1>
           <p>雅典神殿、德爾菲山城、天空之城、愛琴海跳島與西岸沈船灣——支援手機滑動、街景預覽、路線懶人包與 LINE 一鍵分享。</p>
         </div>
       </div>
       <div class="hero-stats">
         <div class="stat-pill"><strong>28</strong><span>精選點位</span></div>
-        <div class="stat-pill"><strong>6</strong><span>Jenny 原藏連結</span></div>
+        <div class="stat-pill"><strong>6</strong><span>私藏連結</span></div>
         <div class="stat-pill"><strong>5</strong><span>路線懶人包</span></div>
       </div>
     </div>
@@ -664,11 +664,11 @@
     </section>
 
     <section id="guide-view" class="view-section">
-      <h3 class="guide-section-title">🍴 Jenny 私房美食與景觀咖啡</h3>
+      <h3 class="guide-section-title">🍴 私房美食與景觀咖啡</h3>
       <div class="guide-grid">
         <div class="guide-card">
           <h4>🇹🇭 Rouan Thai｜PIR 港口「泰式但很台」愛店</h4>
-          <p>在舊 Office（PIR 比雷埃夫斯港）附近，搭船去小島前後順路吃超方便！</p>
+          <p>在 PIR 比雷埃夫斯港附近，搭船去小島前後順路吃超方便！</p>
           <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
             <a href="https://maps.app.goo.gl/1dH9swwv6QtUhAbS7" target="_blank" rel="noopener" class="btn-sm primary">📍 原藏地圖</a>
             <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.9429,23.6465" target="_blank" rel="noopener" class="btn-sm">🚶 港口街景</a>
@@ -752,7 +752,7 @@
     const PLACES = [
       { id: "sounio", name: "海神殿", enName: "Temple of Poseidon, Cape Sounion", region: "athens", regionLabel: "雅典一日圈", tier: "must", tierLabel: "★ 實地推薦", duration: "一日遊", bestSeason: "全年皆宜（夕陽）", transport: "雅典自駕約 1 小時／海岸巴士", lat: 37.6502, lng: 24.0245, hasPrivateLink: true, mapUrl: "https://maps.app.goo.gl/3GCCAcf88E1FyFMh7", note: "雅典南端海岸懸崖神廟，適合排一日遊看愛琴海夕陽。", tips: "建議下午 3 點後出發，沿海岸線看夕陽最美。" },
       { id: "marathon", name: "馬拉松小鎮", enName: "Marathon", region: "athens", regionLabel: "雅典一日圈", tier: "check", tierLabel: "📍 踩點情懷", duration: "一日遊", bestSeason: "春秋兩季", transport: "雅典東北自駕約 45 分鐘", lat: 38.1532, lng: 23.9628, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Marathon+Greece", note: "馬拉松起源地，不確定如何，只覺得踩點很酷 XD！", tips: "適合跑步或歷史情懷旅伴順路打卡。" },
-      { id: "pir-thai", name: "PIR 港口「泰式但很台」愛店", enName: "Rouan Thai, Piraeus", region: "athens", regionLabel: "雅典一日圈", tier: "must", tierLabel: "★ 實地推薦", duration: "一日遊", bestSeason: "全年皆宜", transport: "PIR 比雷埃夫斯港周邊", lat: 37.9429, lng: 23.6465, hasPrivateLink: true, mapUrl: "https://maps.app.goo.gl/1dH9swwv6QtUhAbS7", note: "在舊 Office（PIR）附近，我們很愛的泰式但很台的餐廳！", tips: "搭渡輪前後順路吃超棒。" },
+      { id: "pir-thai", name: "PIR 港口「泰式但很台」愛店", enName: "Rouan Thai, Piraeus", region: "athens", regionLabel: "雅典一日圈", tier: "must", tierLabel: "★ 實地推薦", duration: "一日遊", bestSeason: "全年皆宜", transport: "PIR 比雷埃夫斯港周邊", lat: 37.9429, lng: 23.6465, hasPrivateLink: true, mapUrl: "https://maps.app.goo.gl/1dH9swwv6QtUhAbS7", note: "在 PIR 港口附近，很愛的泰式但很台的餐廳！", tips: "搭渡輪前後順路吃超棒。" },
       { id: "corinth", name: "科林斯運河／科林斯衛城", enName: "Corinth Canal & Acrocorinth", region: "peloponnese", regionLabel: "波羅奔尼薩", tier: "must", tierLabel: "★ 實地推薦", duration: "一日遊", bestSeason: "春秋與夏季", transport: "雅典往西自駕約 1 小時", lat: 37.9344, lng: 22.9839, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Corinth+Canal+Greece", note: "進入波羅奔尼薩半島的第一站，垂直峽谷運河很壯觀。", tips: "可與邁錫尼、納夫普利翁串成路線。" },
       { id: "mycenae-nafplio", name: "邁錫尼遺址／納夫普利翁 Nafplio", enName: "Mycenae & Nafplio", region: "peloponnese", regionLabel: "波羅奔尼薩", tier: "must", tierLabel: "★ 實地推薦", duration: "一日遊", bestSeason: "全年皆宜", transport: "科林斯往南自駕約 45 分鐘", lat: 37.5673, lng: 22.8016, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Nafplio+Greece", note: "曾被報導為希臘最美麗小鎮之一，搭配邁錫尼遺址一日遊很經典。", tips: "建議在納夫普利翁舊城住一晚。" },
       { id: "sparta", name: "斯巴達小鎮", enName: "Sparta", region: "peloponnese", regionLabel: "波羅奔尼薩", tier: "check", tierLabel: "📍 踩點情懷", duration: "一日遊", bestSeason: "春秋兩季", transport: "雅典往西南自駕約 2.5 小時", lat: 37.0755, lng: 22.4303, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Sparta+Greece", note: "斯巴達教育起源地，不確定如何，只覺得踩點很酷。", tips: "可順遊鄰近的米斯特拉斯中世紀山城。" },
@@ -762,8 +762,8 @@
       { id: "kamena-vourla", name: "Kamena Vourla 溫泉旅館", enName: "Kamena Vourla", region: "central", regionLabel: "中部山城", tier: "wish", tierLabel: "🔖 存了沒去", duration: "週末兩天", bestSeason: "秋冬泡湯", transport: "雅典北上沿海線順路", lat: 38.7782, lng: 22.7891, hasPrivateLink: true, mapUrl: "https://maps.app.goo.gl/mMooR2yHsroe1rmF9", note: "在希臘時被推播到的溫泉旅館（存了沒去），北上可順便去。", tips: "適合當往返天空之城或皮利翁山的中繼站。" },
       { id: "meteora", name: "天空之城 Meteora", enName: "Meteora", region: "central", regionLabel: "中部山城", tier: "must", tierLabel: "★ 實地推薦", duration: "週末兩天", bestSeason: "全年皆宜", transport: "雅典自駕約 4 小時", lat: 39.7217, lng: 21.6306, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Meteora+Greece", note: "巨岩修道院奇景，強烈建議排週末兩天。", tips: "出發前先查各修道院公休日與服裝規定。" },
       { id: "pelion", name: "皮利翁山＋Paralia Agios Ioannis 海邊", enName: "Mount Pelion & Paralia Agios Ioannis", region: "north", regionLabel: "中北與SKG", tier: "wish", tierLabel: "🔖 存了沒去", duration: "週末兩天", bestSeason: "春夏與初秋", transport: "沃洛斯山區自駕", lat: 39.4189, lng: 23.1627, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Paralia+Agios+Ioannis+Pelion", note: "皮利翁山搭配附近海邊（存了沒去），山海兼具。", tips: "可搭配 Makrinitsa 兩間景觀咖啡廳。" },
-      { id: "pelion-cafe-1", name: "皮利翁山咖啡廳 A", enName: "Pelion Cafe A", region: "north", regionLabel: "中北與SKG", tier: "wish", tierLabel: "🔖 存了沒去", duration: "一日遊", bestSeason: "全年皆宜", transport: "皮利翁山區", lat: 39.4018, lng: 22.9869, hasPrivateLink: true, mapUrl: "https://maps.app.goo.gl/E9UuCEFfaXXeJu5s6", note: "Jenny 存下來的皮利翁山搭配咖啡廳之一。", tips: "適合下午看山景喝咖啡。" },
-      { id: "pelion-cafe-2", name: "皮利翁山咖啡廳 B", enName: "Pelion Cafe B", region: "north", regionLabel: "中北與SKG", tier: "wish", tierLabel: "🔖 存了沒去", duration: "一日遊", bestSeason: "全年皆宜", transport: "皮利翁山區", lat: 39.4005, lng: 22.9858, hasPrivateLink: true, mapUrl: "https://maps.app.goo.gl/ADezHCxiyEsVScbb8", note: "Jenny 存下來的皮利翁山搭配咖啡廳之二。", tips: "可依座位與夕陽角度自由選擇。" },
+      { id: "pelion-cafe-1", name: "皮利翁山咖啡廳 A", enName: "Pelion Cafe A", region: "north", regionLabel: "中北與SKG", tier: "wish", tierLabel: "🔖 存了沒去", duration: "一日遊", bestSeason: "全年皆宜", transport: "皮利翁山區", lat: 39.4018, lng: 22.9869, hasPrivateLink: true, mapUrl: "https://maps.app.goo.gl/E9UuCEFfaXXeJu5s6", note: "私藏的皮利翁山搭配咖啡廳之一。", tips: "適合下午看山景喝咖啡。" },
+      { id: "pelion-cafe-2", name: "皮利翁山咖啡廳 B", enName: "Pelion Cafe B", region: "north", regionLabel: "中北與SKG", tier: "wish", tierLabel: "🔖 存了沒去", duration: "一日遊", bestSeason: "全年皆宜", transport: "皮利翁山區", lat: 39.4005, lng: 22.9858, hasPrivateLink: true, mapUrl: "https://maps.app.goo.gl/ADezHCxiyEsVScbb8", note: "私藏的皮利翁山搭配咖啡廳之二。", tips: "可依座位與夕陽角度自由選擇。" },
       { id: "olympus", name: "奧林帕斯山 Mount Olympus", enName: "Mount Olympus", region: "north", regionLabel: "中北與SKG", tier: "wish", tierLabel: "🔖 存了沒去", duration: "週末兩天", bestSeason: "5–10月", transport: "Litochoro 山腳出發", lat: 40.0856, lng: 22.3586, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Mount+Olympus+Greece", note: "神話眾神的故鄉（存了沒去），適合喜歡山林與健行者。", tips: "山腳峽谷步道輕鬆好走。" },
       { id: "skg", name: "SKG（塞薩洛尼基港城）", enName: "Thessaloniki", region: "north", regionLabel: "中北與SKG", tier: "must", tierLabel: "★ 實地推薦", duration: "週末兩天", bestSeason: "全年（1/6 節慶）", transport: "雅典飛 SKG 約 50 分鐘", lat: 40.6401, lng: 22.9444, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Thessaloniki+Greece", note: "北邊大城／港，有西北歐氛圍與聖誕市集（希臘東正教過 1/6）。", tips: "適合作為北希臘一日團基地。" },
       { id: "edessa-pozar", name: "Edessa 瀑布／Pozar 溫泉", enName: "Edessa Waterfalls & Pozar Baths", region: "north", regionLabel: "中北與SKG", tier: "must", tierLabel: "★ 實地推薦", duration: "一日遊", bestSeason: "秋冬泡湯", transport: "SKG 搭 Local Tour 或自駕", lat: 40.8017, lng: 22.0468, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Edessa+Waterfalls+Greece", note: "可搭配 SKG 的 Local Tour 去 Edessa 瀑布與 Pozar 溫泉。", tips: "記得帶泳衣與毛巾泡湯。" },
@@ -775,7 +775,7 @@
       { id: "milos", name: "米洛斯島 Milos", enName: "Milos", region: "islands", regionLabel: "海島群島", tier: "must", tierLabel: "★ 實地推薦", duration: "多日跳島", bestSeason: "5–9月", transport: "PIR 搭快船約 3 小時", lat: 36.7460, lng: 24.4265, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Milos+Island+Greece", note: "白色岩岸與跳島秘境，質感很高。", tips: "推薦參加帆船出海看岩洞。" },
       { id: "paros", name: "帕羅斯島 Paros", enName: "Paros", region: "islands", regionLabel: "海島群島", tier: "must", tierLabel: "★ 實地推薦", duration: "多日跳島", bestSeason: "5–9月", transport: "PIR 搭渡輪", lat: 37.0853, lng: 25.1489, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Paros+Greece", note: "基克拉澤斯群島熱門跳島點，步調親切。", tips: "可與 Naxos 排在一起。" },
       { id: "naxos", name: "納克索斯島 Naxos", enName: "Naxos", region: "islands", regionLabel: "海島群島", tier: "must", tierLabel: "★ 實地推薦", duration: "多日跳島", bestSeason: "5–9月", transport: "Paros 搭船約 30 分鐘", lat: 37.1036, lng: 25.3763, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Naxos+Greece", note: "基克拉澤斯最大島，海灘與美食都很棒。", tips: "CP 值高、適合放空。" },
-      { id: "albania", name: "阿爾巴尼亞（跨國延伸）", enName: "Albania", region: "cross", regionLabel: "跨國跳點", tier: "check", tierLabel: "📍 踩點情懷", duration: "多日跳島", bestSeason: "5–10月", transport: "北希臘自駕／科孚島搭船", lat: 40.1500, lng: 19.6000, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Sarande+Albania", note: "純樸的鄉下感國家，許總那時好像是開車去，偏瘋。", tips: "從科孚島搭船過去較輕鬆。" },
+      { id: "albania", name: "阿爾巴尼亞（跨國延伸）", enName: "Albania", region: "cross", regionLabel: "跨國跳點", tier: "check", tierLabel: "📍 踩點情懷", duration: "多日跳島", bestSeason: "5–10月", transport: "北希臘自駕／科孚島搭船", lat: 40.1500, lng: 19.6000, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Sarande+Albania", note: "純樸的鄉下感國家，有朋友開車去過。", tips: "從科孚島搭船過去較輕鬆。" },
       { id: "rome", name: "羅馬（便宜機票跳點）", enName: "Rome, Italy", region: "cross", regionLabel: "跨國跳點", tier: "wish", tierLabel: "🔖 存了沒去", duration: "多日跳島", bestSeason: "全年皆宜", transport: "雅典飛羅馬約 2 小時", lat: 41.9028, lng: 12.4964, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Rome+Italy", note: "從希臘飛羅馬機票常比較便宜，可當雙國跳板。", tips: "適合搭配多點進出機票。" },
       { id: "sofia", name: "保加利亞索菲亞（便宜機票跳點）", enName: "Sofia, Bulgaria", region: "cross", regionLabel: "跨國跳點", tier: "wish", tierLabel: "🔖 存了沒去", duration: "多日跳島", bestSeason: "春至秋季", transport: "雅典飛索菲亞／SKG 北上", lat: 42.6977, lng: 23.3219, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Sofia+Bulgaria", note: "去索菲亞機票也常比較便宜，物價親切。", tips: "可作為巴爾幹半島延伸。" }
     ];
@@ -788,7 +788,7 @@
         placeIds: ["sounio", "pir-thai", "marathon"],
         steps: [
           { day: "Day 1", desc: "雅典市區逛古蹟，傍晚去【海神殿】看海景夕陽。" },
-          { day: "Day 2", desc: "到 PIR 港口吃 Jenny 愛店「泰式但很台」餐廳，順遊【馬拉松小鎮】踩點。" }
+          { day: "Day 2", desc: "到 PIR 港口吃私房愛店「泰式但很台」餐廳，順遊【馬拉松小鎮】踩點。" }
         ]
       },
       {
@@ -839,7 +839,7 @@
       duration: "all",
       keyword: "",
       selectedId: null,
-      savedIds: JSON.parse(localStorage.getItem("jenny_greece_saved") || "[]")
+      savedIds: JSON.parse(localStorage.getItem("greece_journal_saved") || "[]")
     };
 
     const map = L.map("greekMap", { zoomControl: true }).setView([38.3, 23.5], 6);
@@ -948,7 +948,7 @@
           </div>
           <h3>${p.name}</h3>
           <div class="card-subtitle">${p.enName}</div>
-          <div class="jenny-note">💬 ${p.note}</div>
+          <div class="private-note">💬 ${p.note}</div>
           <div style="font-size:0.78rem; color:var(--text-muted);">🚗 ${p.transport}</div>
           <div class="card-footer-actions" onclick="event.stopPropagation()">
             <button type="button" class="btn-sm primary" onclick="openDetailModal('${p.id}')">📖 攻略</button>
@@ -995,11 +995,11 @@
         <div class="badge-row">
           <span class="tag ${tierClass}">${p.tierLabel}</span>
           <span class="tag tag-day">${p.regionLabel}</span>
-          ${p.hasPrivateLink ? `<span class="tag tag-private">🔗 Jenny 原藏連結</span>` : ""}
+          ${p.hasPrivateLink ? `<span class="tag tag-private">🔗 私藏連結</span>` : ""}
         </div>
         <h2 style="font-family:'Noto Serif TC',serif; color:var(--aegean-deep); font-size:1.24rem; margin-top:4px;">${p.name}</h2>
         <div style="color:var(--text-muted); font-size:0.84rem; margin-bottom:10px;">${p.enName}</div>
-        <div class="jenny-note"><strong>💬 Jenny 筆記：</strong><br>${p.note}</div>
+        <div class="private-note"><strong>💬 私房筆記：</strong><br>${p.note}</div>
         <div class="modal-info-grid">
           <div class="modal-info-cell"><span>⏱️ 停留時間</span><strong>${p.duration}</strong></div>
           <div class="modal-info-cell"><span>🌤️ 適合季節</span><strong>${p.bestSeason}</strong></div>
@@ -1061,7 +1061,7 @@
     }
 
     function syncSavedState() {
-      localStorage.setItem("jenny_greece_saved", JSON.stringify(state.savedIds));
+      localStorage.setItem("greece_journal_saved", JSON.stringify(state.savedIds));
       document.getElementById("savedCountBadge").textContent = state.savedIds.length;
       document.getElementById("dockSavedCount").textContent = state.savedIds.length;
       renderMapAndList();
@@ -1195,7 +1195,7 @@
     document.getElementById("clearTripBtn").addEventListener("click", () => { state.savedIds = []; syncSavedState(); });
     document.getElementById("copyTripBtn").addEventListener("click", () => {
       if (state.savedIds.length === 0) { alert("請先收藏景點喔！"); return; }
-      const lines = ["🇬🇷 Jenny 希臘私房推薦行程：", ""];
+      const lines = ["🇬🇷 希臘私房推薦行程：", ""];
       state.savedIds.forEach((id, i) => {
         const p = PLACES.find(item => item.id === id);
         if (p) {
