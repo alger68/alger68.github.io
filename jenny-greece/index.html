@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jenny 的希臘私房旅遊誌與互動路線地圖（手機優化版）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    :root {
+      --aegean-deep: #0B3B60;
+      --aegean-blue: #1565A0;
+      --aegean-sky: #EBF4FA;
+      --white-wall: #FFFFFF;
+      --stone-bg: #F6F8FA;
+      --terracotta: #C85A32;
+      --terracotta-light: #FDF1EC;
+      --olive: #3D6B4C;
+      --olive-light: #EEF5F0;
+      --gold-sand: #B8860B;
+      --gold-light: #FCF7E8;
+      --text-main: #1E293B;
+      --text-muted: #5A6A7E;
+      --border-light: #DCE5EE;
+      --shadow-sm: 0 2px 8px rgba(11, 59, 96, 0.06);
+      --shadow-md: 0 8px 24px rgba(11, 59, 96, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--stone-bg);
+      color: var(--text-main);
+      line-height: 1.62;
+      overflow-x: hidden;
+      padding-bottom: 72px;
+    }
+
+    .greek-key-bar {
+      height: 10px;
+      width: 100%;
+      background-color: var(--aegean-deep);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10' viewBox='0 0 24 10'%3E%3Cpath d='M0 2h10v5H4V4h4v1.5H6' fill='none' stroke='%23ffffff' stroke-opacity='0.38' stroke-width='1.4'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #092E4B 0%, #135589 65%, #1E74B5 100%);
+      color: var(--white-wall);
+      padding: 20px 18px 24px;
+    }
+    .hero-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .hero-badge-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .dome-emblem {
+      width: 46px;
+      height: 54px;
+      background: var(--white-wall);
+      border-radius: 23px 23px 6px 6px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 6px;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .dome-emblem::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 23px;
+      background: var(--aegean-blue);
+    }
+    .dome-emblem span { font-size: 16px; z-index: 1; }
+    .hero-title h1 {
+      font-family: 'Noto Serif TC', serif;
+      font-size: clamp(1.25rem, 4.6vw, 1.95rem);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .hero-title p {
+      font-size: 0.86rem;
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 660px;
+    }
+    .hero-stats { display: flex; gap: 8px; flex-wrap: wrap; }
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .stat-pill strong { display: block; font-size: 1rem; }
+    .stat-pill span { font-size: 0.72rem; opacity: 0.85; }
+
+    .nav-bar-wrap {
+      background: var(--white-wall);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-bar {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-bar::-webkit-scrollbar { display: none; }
+    .nav-tabs { display: flex; gap: 6px; flex-wrap: nowrap; }
+    .tab-btn {
+      border: 1px solid var(--border-light);
+      background: var(--white-wall);
+      color: var(--text-main);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tab-btn.active {
+      background: var(--aegean-deep);
+      color: var(--white-wall);
+      border-color: var(--aegean-deep);
+    }
+    .trip-counter-badge {
+      background: var(--terracotta);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .tips-banner { max-width: 1360px; margin: 10px auto 0; padding: 0 14px; }
+    .tips-box {
+      background: var(--white-wall);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--terracotta);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .tips-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      gap: 8px;
+    }
+    .tips-header h2 { font-size: 0.9rem; color: var(--aegean-deep); }
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-light);
+    }
+    .tips-grid.collapsed { display: none; }
+    .tip-item { background: var(--stone-bg); padding: 9px 11px; border-radius: 8px; font-size: 0.82rem; }
+    .tip-item strong { color: var(--aegean-deep); display: block; margin-bottom: 2px; }
+
+    .main-container { max-width: 1360px; margin: 12px auto 32px; padding: 0 14px; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    .filter-panel {
+      background: var(--white-wall);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .filter-scroll-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .filter-scroll-row::-webkit-scrollbar { display: none; }
+    .filter-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .chip-btn {
+      border: 1px solid var(--border-light);
+      background: var(--white-wall);
+      color: var(--text-main);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .chip-btn.active {
+      background: var(--aegean-deep);
+      color: #fff;
+      border-color: var(--aegean-deep);
+      font-weight: 600;
+    }
+    .chip-btn.tier-chip.active {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+    }
+    .filter-inputs-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .filter-select, .filter-search {
+      padding: 7px 10px;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-family: inherit;
+      background: var(--white-wall);
+      color: var(--text-main);
+    }
+    .filter-search { flex: 1; min-width: 170px; }
+
+    .map-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.95fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    .map-frame-card {
+      background: var(--white-wall);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      height: 680px;
+    }
+    #greekMap {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: #D9EAF4;
+    }
+
+    /* 手機可收合／展開的地圖工具列 */
+    .mobile-ctrl-fab {
+      display: none;
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 520;
+      background: var(--aegean-deep);
+      color: #fff;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+    }
+
+    .map-overlay-controls {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 500;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: var(--shadow-md);
+      width: 196px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+    .ctrl-group-title { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); }
+    .segmented-ctrl {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--stone-bg);
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 6px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .seg-btn.active { background: var(--aegean-deep); color: #fff; }
+    .quick-jump-list { display: flex; flex-direction: column; gap: 4px; }
+    .jump-btn {
+      border: 1px solid transparent;
+      background: var(--stone-bg);
+      color: var(--text-main);
+      text-align: left;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .jump-btn:hover { background: var(--aegean-sky); color: var(--aegean-deep); }
+    .route-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 4px;
+      border-top: 1px solid var(--border-light);
+      font-weight: 600;
+      color: var(--aegean-deep);
+    }
+
+    .map-legend {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      z-index: 500;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.72rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+    .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 3px; }
+
+    .places-list-wrap {
+      height: 680px;
+      overflow-y: auto;
+      padding-right: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .place-card {
+      background: var(--white-wall);
+      border: 1px solid var(--border-light);
+      border-top: 4px solid var(--aegean-blue);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+    .place-card.selected { border-color: var(--terracotta); box-shadow: 0 0 0 2px rgba(200, 90, 50, 0.22); }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+    .tag { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+    .tag-must { background: var(--terracotta-light); color: var(--terracotta); }
+    .tag-check { background: var(--gold-light); color: var(--gold-sand); }
+    .tag-wish { background: var(--aegean-sky); color: var(--aegean-blue); }
+    .tag-day { background: var(--olive-light); color: var(--olive); }
+    .tag-private { background: #0B3B60; color: #fff; }
+    .place-card h3 { font-size: 1.02rem; color: var(--aegean-deep); line-height: 1.35; }
+    .card-subtitle { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; }
+    .jenny-note {
+      background: var(--stone-bg);
+      border-left: 3px solid var(--aegean-blue);
+      padding: 7px 10px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.84rem;
+      margin: 7px 0;
+    }
+    .card-footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-light);
+    }
+    .btn-sm {
+      border: 1px solid var(--border-light);
+      background: var(--white-wall);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-sm.primary { background: var(--aegean-deep); color: #fff; border-color: var(--aegean-deep); }
+    .btn-sm.saved { background: var(--terracotta); color: #fff; border-color: var(--terracotta); }
+
+    .custom-pin {
+      width: 28px;
+      height: 28px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+    }
+    .custom-pin span { transform: rotate(45deg); font-size: 12px; color: #fff; font-weight: 700; }
+
+    /* 手機底部快速跳轉列 */
+    .mobile-bottom-dock {
+      display: none;
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 950;
+      background: rgba(11, 59, 96, 0.96);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      gap: 8px;
+      align-items: center;
+    }
+    .dock-btn {
+      border: none;
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .routes-grid, .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .route-pkg-card, .guide-card, .planner-box {
+      background: var(--white-wall);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .route-pkg-card { display: flex; flex-direction: column; justify-content: space-between; }
+    .route-pkg-header { border-bottom: 1px solid var(--border-light); padding-bottom: 10px; margin-bottom: 12px; }
+    .route-pkg-header h3 { font-family: 'Noto Serif TC', serif; font-size: 1.08rem; color: var(--aegean-deep); margin-top: 6px; }
+    .timeline-list { list-style: none; border-left: 2px solid var(--aegean-blue); margin-left: 6px; padding-left: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .timeline-list li { position: relative; font-size: 0.86rem; }
+    .timeline-list li::before {
+      content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--terracotta);
+      border: 2px solid #fff; box-shadow: 0 0 0 2px var(--aegean-blue); position: absolute; left: -19px; top: 5px;
+    }
+    .timeline-list strong { color: var(--aegean-deep); display: block; }
+
+    .guide-section-title {
+      font-family: 'Noto Serif TC', serif;
+      font-size: 1.12rem;
+      color: var(--aegean-deep);
+      margin: 18px 0 10px;
+      padding-left: 10px;
+      border-left: 4px solid var(--terracotta);
+    }
+    .guide-card h4 { color: var(--aegean-deep); font-size: 0.98rem; margin-bottom: 6px; }
+    .guide-card p, .guide-card li { font-size: 0.86rem; }
+    .guide-card ul { padding-left: 18px; margin-top: 6px; }
+
+    .planner-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border-light); margin-bottom: 14px; }
+    .season-alert { background: var(--gold-light); border: 1px solid #E8D59E; border-radius: 10px; padding: 11px 13px; font-size: 0.85rem; margin-bottom: 14px; color: #5C4304; }
+    .saved-item-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 12px; border: 1px solid var(--border-light); border-radius: 10px; margin-bottom: 8px; background: var(--stone-bg); }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(9, 46, 75, 0.65); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 14px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: var(--white-wall); border-radius: 16px; max-width: 600px; width: 100%; max-height: 86vh; overflow-y: auto; border-top: 5px solid var(--aegean-deep); padding: 20px; position: relative; }
+    .modal-close { position: absolute; top: 12px; right: 12px; border: none; background: var(--stone-bg); width: 32px; height: 32px; border-radius: 50%; font-size: 1rem; cursor: pointer; }
+    .modal-info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
+    .modal-info-cell { background: var(--stone-bg); padding: 9px 11px; border-radius: 9px; font-size: 0.82rem; }
+    .modal-info-cell span { display: block; font-size: 0.72rem; color: var(--text-muted); }
+
+    @media (max-width: 900px) {
+      .map-workspace { grid-template-columns: 1fr; gap: 12px; }
+      .map-frame-card { height: 50vh; min-height: 300px; border-radius: 14px; }
+      .places-list-wrap { height: auto; overflow-y: visible; }
+      .mobile-ctrl-fab { display: inline-flex; align-items: center; gap: 4px; }
+      .map-overlay-controls { display: none; top: 46px; right: 10px; width: 184px; }
+      .map-overlay-controls.mobile-open { display: flex; }
+      .mobile-bottom-dock { display: flex; }
+      .hero-stats { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="greek-key-bar"></div>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge-group">
+        <div class="dome-emblem"><span>🏛️</span></div>
+        <div class="hero-title">
+          <h1>Jenny 的希臘私房旅遊誌與互動地圖</h1>
+          <p>雅典神殿、德爾菲山城、天空之城、愛琴海跳島與西岸沈船灣——支援手機滑動、街景預覽、路線懶人包與 LINE 一鍵分享。</p>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-pill"><strong>28</strong><span>精選點位</span></div>
+        <div class="stat-pill"><strong>6</strong><span>Jenny 原藏連結</span></div>
+        <div class="stat-pill"><strong>5</strong><span>路線懶人包</span></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-bar-wrap">
+    <div class="nav-bar">
+      <div class="nav-tabs">
+        <button class="tab-btn active" data-tab="map-view">🗺️ 互動地圖</button>
+        <button class="tab-btn" data-tab="routes-view">🧭 路線懶人包</button>
+        <button class="tab-btn" data-tab="guide-view">🍽️ 吃住行攻略</button>
+        <button class="tab-btn" data-tab="planner-view">🎒 我的行程 <span class="trip-counter-badge" id="savedCountBadge">0</span></button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="tips-banner">
+    <div class="tips-box">
+      <div class="tips-header" id="toggleTipsBtn">
+        <h2>✨ 行前省錢與季節防雷錦囊（點擊展開／收合）</h2>
+        <span id="tipsToggleText" style="font-size:0.8rem; color:var(--aegean-blue); font-weight:600;">展開 ▼</span>
+      </div>
+      <div class="tips-grid collapsed" id="tipsGrid">
+        <div class="tip-item">
+          <strong>🎟️ 冬季淡季免費參觀日</strong>
+          冬天（淡季）每個月的<strong>第一個星期天</strong>，雅典市區平常要收門票的古蹟（衛城、宙斯神廟、考古博物館等）免費參觀！
+        </div>
+        <div class="tip-item">
+          <strong>🎄 東正教聖誕節慶在 1/6</strong>
+          北希臘 SKG 有西北歐氛圍與聖誕市集，但希臘東正教重要節慶在 <strong>1 月 6 日</strong>，排冬季行程要留意。
+        </div>
+        <div class="tip-item">
+          <strong>✈️ 羅馬／索菲亞便宜航班</strong>
+          從希臘飛<strong>羅馬</strong>或<strong>保加利亞索菲亞</strong>常有便宜機票，適合當作跨國順遊跳點。
+        </div>
+        <div class="tip-item">
+          <strong>🏝️ 選島一句話心法</strong>
+          聖托里尼貴但值得；米克諾斯是派對島；克里特島有世界前幾海灘；歐美旅客超愛西邊札金索斯與科孚島。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="main-container">
+    <section id="map-view" class="view-section active">
+      <div class="filter-panel">
+        <div class="filter-scroll-row">
+          <span class="filter-label">分區：</span>
+          <button class="chip-btn active" data-region="all">🌐 全部</button>
+          <button class="chip-btn" data-region="athens">🏛️ 雅典一日圈</button>
+          <button class="chip-btn" data-region="peloponnese">🛡️ 波羅奔尼薩</button>
+          <button class="chip-btn" data-region="central">⛰️ 中部山城</button>
+          <button class="chip-btn" data-region="north">🌊 中北與SKG</button>
+          <button class="chip-btn" data-region="islands">🏖️ 海島群島</button>
+          <button class="chip-btn" data-region="cross">✈️ 跨國跳點</button>
+        </div>
+        <div class="filter-scroll-row">
+          <span class="filter-label">狀態：</span>
+          <button class="chip-btn tier-chip active" data-tier="all">全部</button>
+          <button class="chip-btn tier-chip" data-tier="must">★ 實地推薦</button>
+          <button class="chip-btn tier-chip" data-tier="check">📍 踩點情懷</button>
+          <button class="chip-btn tier-chip" data-tier="wish">🔖 存了沒去</button>
+        </div>
+        <div class="filter-inputs-row">
+          <select id="durationFilter" class="filter-select" aria-label="天數篩選">
+            <option value="all">全部天數</option>
+            <option value="一日遊">一日遊／順路</option>
+            <option value="週末兩天">週末兩天</option>
+            <option value="多日跳島">多日／跳島</option>
+          </select>
+          <input type="search" id="keywordInput" class="filter-search" placeholder="搜尋景點、溫泉、咖啡、太陽的後裔..." />
+        </div>
+      </div>
+
+      <div class="map-workspace">
+        <div class="map-frame-card" id="mapCardAnchor">
+          <div id="greekMap"></div>
+
+          <button type="button" class="mobile-ctrl-fab" id="mobileCtrlBtn">⚙️ 圖層／跳轉</button>
+
+          <div class="map-overlay-controls" id="mapOverlayControls">
+            <div class="ctrl-group-title">底圖切換（免金鑰）</div>
+            <div class="segmented-ctrl">
+              <button type="button" class="seg-btn active" id="btnStreetLayer">街道</button>
+              <button type="button" class="seg-btn" id="btnSatLayer">衛星</button>
+            </div>
+            <div class="route-toggle-row">
+              <span>推薦動線</span>
+              <input type="checkbox" id="toggleRoutesCheck" checked style="width:16px; height:16px;" />
+            </div>
+            <div class="ctrl-group-title">快速聚焦</div>
+            <div class="quick-jump-list">
+              <button type="button" class="jump-btn" data-center="38.3,23.5" data-zoom="6">🔄 希臘全覽</button>
+              <button type="button" class="jump-btn" data-center="37.75,23.2" data-zoom="8">🏛️ 雅典＆西線</button>
+              <button type="button" class="jump-btn" data-center="39.1,22.2" data-zoom="8">⛰️ 中部＆天空之城</button>
+              <button type="button" class="jump-btn" data-center="37.0,25.2" data-zoom="7">🌊 愛琴海跳島</button>
+            </div>
+          </div>
+
+          <div class="map-legend">
+            <span><i class="legend-dot" style="background:#C85A32;"></i>實地推薦</span>
+            <span><i class="legend-dot" style="background:#B8860B;"></i>踩點情懷</span>
+            <span><i class="legend-dot" style="background:#1565A0;"></i>存了沒去</span>
+          </div>
+        </div>
+
+        <div class="places-list-wrap" id="placesListAnchor">
+          <div id="placesList" style="display:flex; flex-direction:column; gap:11px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="routes-view" class="view-section">
+      <div class="routes-grid" id="routesGrid"></div>
+    </section>
+
+    <section id="guide-view" class="view-section">
+      <h3 class="guide-section-title">🍴 Jenny 私房美食與景觀咖啡</h3>
+      <div class="guide-grid">
+        <div class="guide-card">
+          <h4>🇹🇭 Rouan Thai｜PIR 港口「泰式但很台」愛店</h4>
+          <p>在舊 Office（PIR 比雷埃夫斯港）附近，搭船去小島前後順路吃超方便！</p>
+          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="https://maps.app.goo.gl/1dH9swwv6QtUhAbS7" target="_blank" rel="noopener" class="btn-sm primary">📍 原藏地圖</a>
+            <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=37.9429,23.6465" target="_blank" rel="noopener" class="btn-sm">🚶 港口街景</a>
+          </div>
+        </div>
+        <div class="guide-card">
+          <h4>☕ 皮利翁山（Mount Pelion）景觀咖啡雙選</h4>
+          <p>搭配皮利翁山與 Paralia Agios Ioannis 海邊的景觀咖啡店：</p>
+          <ul>
+            <li><strong>咖啡館 A：</strong><a href="https://maps.app.goo.gl/E9UuCEFfaXXeJu5s6" target="_blank" rel="noopener">開啟 Google 地圖 →</a></li>
+            <li><strong>咖啡館 B：</strong><a href="https://maps.app.goo.gl/ADezHCxiyEsVScbb8" target="_blank" rel="noopener">開啟 Google 地圖 →</a></li>
+          </ul>
+        </div>
+        <div class="guide-card">
+          <h4>♨️ Kamena Vourla 溫泉旅館（存了沒去）</h4>
+          <p>希臘當地推播到的溫泉小鎮，北上經過時可順便泡湯放鬆。</p>
+          <div style="margin-top:10px;">
+            <a href="https://maps.app.goo.gl/mMooR2yHsroe1rmF9" target="_blank" rel="noopener" class="btn-sm primary">📍 原藏溫泉連結</a>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="guide-section-title">🚗 交通移動與住宿選點</h3>
+      <div class="guide-grid">
+        <div class="guide-card">
+          <h4>⛴️ 交通與跳點心法</h4>
+          <ul>
+            <li><strong>PIR 港口：</strong>跳島往返聖托里尼、米克諾斯、Milos、Paros、Naxos、克里特的主港。</li>
+            <li><strong>Local Tour：</strong>SKG 出發去 Edessa 瀑布與 Pozar 溫泉很適合跟一日團。</li>
+            <li><strong>便宜機票：</strong>羅馬或保加利亞索菲亞常有划算航班可串遊。</li>
+          </ul>
+        </div>
+        <div class="guide-card">
+          <h4>🏨 住宿選點建議</h4>
+          <ul>
+            <li><strong>雅典：</strong>憲法廣場或普拉卡區（Plaka），逛古蹟與搭地鐵去 PIR 方便。</li>
+            <li><strong>中部山城：</strong>阿拉霍瓦（德爾菲／滑雪）住一晚、天空之城住山腳卡蘭巴卡。</li>
+            <li><strong>波羅奔尼薩：</strong>納夫普利翁舊城區最有渡假氛圍。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="planner-view" class="view-section">
+      <div class="planner-box">
+        <div class="planner-controls">
+          <div>
+            <h3 style="color:var(--aegean-deep); font-size:1.1rem;">🎒 我的行程清單與分享產生器</h3>
+            <p style="font-size:0.82rem; color:var(--text-muted);">加入景點後可調整順序，一鍵複製貼到 LINE 群組。</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="seasonSelect" class="filter-select">
+              <option value="winter">❄️ 冬季淡季</option>
+              <option value="summer">☀️ 夏季海島</option>
+              <option value="shoulder">🌸 春秋舒適季</option>
+            </select>
+            <button type="button" class="btn-sm primary" id="copyTripBtn">📋 複製分享文字</button>
+            <button type="button" class="btn-sm" id="clearTripBtn">🗑️ 清空</button>
+          </div>
+        </div>
+        <div class="season-alert" id="seasonTipBox"></div>
+        <div id="savedTripList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="mobile-bottom-dock" id="mobileDock">
+    <button type="button" class="dock-btn" id="dockToMap">🗺️ 回到地圖</button>
+    <button type="button" class="dock-btn" id="dockToList">📋 景點清單</button>
+    <button type="button" class="dock-btn" id="dockToPlanner">🎒 行程 (<span id="dockSavedCount">0</span>)</button>
+  </div>
+
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="關閉">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const PLACES = [
+      { id: "sounio", name: "海神殿", enName: "Temple of Poseidon, Cape Sounion", region: "athens", regionLabel: "雅典一日圈", tier: "must", tierLabel: "★ 實地推薦", duration: "一日遊", bestSeason: "全年皆宜（夕陽）", transport: "雅典自駕約 1 小時／海岸巴士", lat: 37.6502, lng: 24.0245, hasPrivateLink: true, mapUrl: "https://maps.app.goo.gl/3GCCAcf88E1FyFMh7", note: "雅典南端海岸懸崖神廟，適合排一日遊看愛琴海夕陽。", tips: "建議下午 3 點後出發，沿海岸線看夕陽最美。" },
+      { id: "marathon", name: "馬拉松小鎮", enName: "Marathon", region: "athens", regionLabel: "雅典一日圈", tier: "check", tierLabel: "📍 踩點情懷", duration: "一日遊", bestSeason: "春秋兩季", transport: "雅典東北自駕約 45 分鐘", lat: 38.1532, lng: 23.9628, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Marathon+Greece", note: "馬拉松起源地，不確定如何，只覺得踩點很酷 XD！", tips: "適合跑步或歷史情懷旅伴順路打卡。" },
+      { id: "pir-thai", name: "PIR 港口「泰式但很台」愛店", enName: "Rouan Thai, Piraeus", region: "athens", regionLabel: "雅典一日圈", tier: "must", tierLabel: "★ 實地推薦", duration: "一日遊", bestSeason: "全年皆宜", transport: "PIR 比雷埃夫斯港周邊", lat: 37.9429, lng: 23.6465, hasPrivateLink: true, mapUrl: "https://maps.app.goo.gl/1dH9swwv6QtUhAbS7", note: "在舊 Office（PIR）附近，我們很愛的泰式但很台的餐廳！", tips: "搭渡輪前後順路吃超棒。" },
+      { id: "corinth", name: "科林斯運河／科林斯衛城", enName: "Corinth Canal & Acrocorinth", region: "peloponnese", regionLabel: "波羅奔尼薩", tier: "must", tierLabel: "★ 實地推薦", duration: "一日遊", bestSeason: "春秋與夏季", transport: "雅典往西自駕約 1 小時", lat: 37.9344, lng: 22.9839, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Corinth+Canal+Greece", note: "進入波羅奔尼薩半島的第一站，垂直峽谷運河很壯觀。", tips: "可與邁錫尼、納夫普利翁串成路線。" },
+      { id: "mycenae-nafplio", name: "邁錫尼遺址／納夫普利翁 Nafplio", enName: "Mycenae & Nafplio", region: "peloponnese", regionLabel: "波羅奔尼薩", tier: "must", tierLabel: "★ 實地推薦", duration: "一日遊", bestSeason: "全年皆宜", transport: "科林斯往南自駕約 45 分鐘", lat: 37.5673, lng: 22.8016, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Nafplio+Greece", note: "曾被報導為希臘最美麗小鎮之一，搭配邁錫尼遺址一日遊很經典。", tips: "建議在納夫普利翁舊城住一晚。" },
+      { id: "sparta", name: "斯巴達小鎮", enName: "Sparta", region: "peloponnese", regionLabel: "波羅奔尼薩", tier: "check", tierLabel: "📍 踩點情懷", duration: "一日遊", bestSeason: "春秋兩季", transport: "雅典往西南自駕約 2.5 小時", lat: 37.0755, lng: 22.4303, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Sparta+Greece", note: "斯巴達教育起源地，不確定如何，只覺得踩點很酷。", tips: "可順遊鄰近的米斯特拉斯中世紀山城。" },
+      { id: "delphi", name: "德爾菲（世界的肚臍）", enName: "Delphi", region: "central", regionLabel: "中部山城", tier: "must", tierLabel: "★ 實地推薦", duration: "週末兩天", bestSeason: "春秋與冬季", transport: "雅典自駕約 2.5 小時", lat: 38.4824, lng: 22.5010, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Delphi+Greece", note: "神話故事中世界的肚臍，適合排週末兩天慢慢逛。", tips: "建議早上開門就進場避開人潮。" },
+      { id: "arachova", name: "阿拉霍瓦山城（《太陽的後裔》取景地）", enName: "Arachova", region: "central", regionLabel: "中部山城", tier: "must", tierLabel: "★ 實地推薦", duration: "週末兩天", bestSeason: "秋冬山城季", transport: "距德爾菲約 15 分鐘車程", lat: 38.4801, lng: 22.5878, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Arachova+Greece", note: "山城氛圍超棒，也是《太陽的後裔》取景地，可搭德爾菲一起。", tips: "很適合當作德爾菲＋滑雪的住宿點。" },
+      { id: "parnassos", name: "Parnassos Ski Centre 滑雪場", enName: "Parnassos Ski Center", region: "central", regionLabel: "中部山城", tier: "wish", tierLabel: "🔖 存了沒去", duration: "週末兩天", bestSeason: "冬季（12–3月）", transport: "由阿拉霍瓦上山約 30 分鐘", lat: 38.5562, lng: 22.5784, hasPrivateLink: true, mapUrl: "https://maps.app.goo.gl/uox1bEovmChjutwb6", note: "被推薦冬天滑雪的地方（存了沒去）。", tips: "冬天上山請留意雪鏈與天氣路況。" },
+      { id: "kamena-vourla", name: "Kamena Vourla 溫泉旅館", enName: "Kamena Vourla", region: "central", regionLabel: "中部山城", tier: "wish", tierLabel: "🔖 存了沒去", duration: "週末兩天", bestSeason: "秋冬泡湯", transport: "雅典北上沿海線順路", lat: 38.7782, lng: 22.7891, hasPrivateLink: true, mapUrl: "https://maps.app.goo.gl/mMooR2yHsroe1rmF9", note: "在希臘時被推播到的溫泉旅館（存了沒去），北上可順便去。", tips: "適合當往返天空之城或皮利翁山的中繼站。" },
+      { id: "meteora", name: "天空之城 Meteora", enName: "Meteora", region: "central", regionLabel: "中部山城", tier: "must", tierLabel: "★ 實地推薦", duration: "週末兩天", bestSeason: "全年皆宜", transport: "雅典自駕約 4 小時", lat: 39.7217, lng: 21.6306, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Meteora+Greece", note: "巨岩修道院奇景，強烈建議排週末兩天。", tips: "出發前先查各修道院公休日與服裝規定。" },
+      { id: "pelion", name: "皮利翁山＋Paralia Agios Ioannis 海邊", enName: "Mount Pelion & Paralia Agios Ioannis", region: "north", regionLabel: "中北與SKG", tier: "wish", tierLabel: "🔖 存了沒去", duration: "週末兩天", bestSeason: "春夏與初秋", transport: "沃洛斯山區自駕", lat: 39.4189, lng: 23.1627, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Paralia+Agios+Ioannis+Pelion", note: "皮利翁山搭配附近海邊（存了沒去），山海兼具。", tips: "可搭配 Makrinitsa 兩間景觀咖啡廳。" },
+      { id: "pelion-cafe-1", name: "皮利翁山咖啡廳 A", enName: "Pelion Cafe A", region: "north", regionLabel: "中北與SKG", tier: "wish", tierLabel: "🔖 存了沒去", duration: "一日遊", bestSeason: "全年皆宜", transport: "皮利翁山區", lat: 39.4018, lng: 22.9869, hasPrivateLink: true, mapUrl: "https://maps.app.goo.gl/E9UuCEFfaXXeJu5s6", note: "Jenny 存下來的皮利翁山搭配咖啡廳之一。", tips: "適合下午看山景喝咖啡。" },
+      { id: "pelion-cafe-2", name: "皮利翁山咖啡廳 B", enName: "Pelion Cafe B", region: "north", regionLabel: "中北與SKG", tier: "wish", tierLabel: "🔖 存了沒去", duration: "一日遊", bestSeason: "全年皆宜", transport: "皮利翁山區", lat: 39.4005, lng: 22.9858, hasPrivateLink: true, mapUrl: "https://maps.app.goo.gl/ADezHCxiyEsVScbb8", note: "Jenny 存下來的皮利翁山搭配咖啡廳之二。", tips: "可依座位與夕陽角度自由選擇。" },
+      { id: "olympus", name: "奧林帕斯山 Mount Olympus", enName: "Mount Olympus", region: "north", regionLabel: "中北與SKG", tier: "wish", tierLabel: "🔖 存了沒去", duration: "週末兩天", bestSeason: "5–10月", transport: "Litochoro 山腳出發", lat: 40.0856, lng: 22.3586, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Mount+Olympus+Greece", note: "神話眾神的故鄉（存了沒去），適合喜歡山林與健行者。", tips: "山腳峽谷步道輕鬆好走。" },
+      { id: "skg", name: "SKG（塞薩洛尼基港城）", enName: "Thessaloniki", region: "north", regionLabel: "中北與SKG", tier: "must", tierLabel: "★ 實地推薦", duration: "週末兩天", bestSeason: "全年（1/6 節慶）", transport: "雅典飛 SKG 約 50 分鐘", lat: 40.6401, lng: 22.9444, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Thessaloniki+Greece", note: "北邊大城／港，有西北歐氛圍與聖誕市集（希臘東正教過 1/6）。", tips: "適合作為北希臘一日團基地。" },
+      { id: "edessa-pozar", name: "Edessa 瀑布／Pozar 溫泉", enName: "Edessa Waterfalls & Pozar Baths", region: "north", regionLabel: "中北與SKG", tier: "must", tierLabel: "★ 實地推薦", duration: "一日遊", bestSeason: "秋冬泡湯", transport: "SKG 搭 Local Tour 或自駕", lat: 40.8017, lng: 22.0468, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Edessa+Waterfalls+Greece", note: "可搭配 SKG 的 Local Tour 去 Edessa 瀑布與 Pozar 溫泉。", tips: "記得帶泳衣與毛巾泡湯。" },
+      { id: "santorini", name: "聖托里尼 Santorini", enName: "Santorini", region: "islands", regionLabel: "海島群島", tier: "must", tierLabel: "★ 實地推薦", duration: "多日跳島", bestSeason: "4–10月", transport: "國內線／PIR 搭船", lat: 36.3932, lng: 25.4615, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Santorini+Greece", note: "貴，但還是值得去！", tips: "建議停留 2–3 晚看懸崖日落。" },
+      { id: "mykonos", name: "米克諾斯 Mykonos", enName: "Mykonos", region: "islands", regionLabel: "海島群島", tier: "must", tierLabel: "★ 實地推薦", duration: "多日跳島", bestSeason: "5–9月", transport: "PIR 搭快船／國內線", lat: 37.4467, lng: 25.3289, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Mykonos+Greece", note: "是趴踢的島，氣氛熱鬧。", tips: "適合喜歡海灘酒吧與夜生活。" },
+      { id: "crete", name: "克里特島 Crete", enName: "Crete", region: "islands", regionLabel: "海島群島", tier: "must", tierLabel: "★ 實地推薦", duration: "多日跳島", bestSeason: "5–10月", transport: "雅典搭機約 50 分鐘", lat: 35.2401, lng: 24.8093, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Crete+Greece", note: "希臘發源地，有兩個世界排名前幾的海灘！", tips: "島大建議 3–4 天並自駕。" },
+      { id: "zakynthos", name: "札金索斯（沈船灣）", enName: "Zakynthos", region: "islands", regionLabel: "海島群島", tier: "must", tierLabel: "★ 實地推薦", duration: "多日跳島", bestSeason: "5–9月", transport: "國內線／西岸搭船", lat: 37.8595, lng: 20.6249, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Navagio+Beach+Zakynthos", note: "沈船灣；跟歐洲人聊過，他們都喜歡去西邊這附近的島。", tips: "可搭配出海看藍洞與海岸。" },
+      { id: "corfu", name: "科孚島 Corfu", enName: "Corfu", region: "islands", regionLabel: "海島群島", tier: "must", tierLabel: "★ 實地推薦", duration: "多日跳島", bestSeason: "5–9月", transport: "雅典飛科孚島", lat: 39.6243, lng: 19.9217, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Corfu+Greece", note: "西邊愛奧尼亞群島大島，歐洲人度假愛去。", tips: "舊城區很有特色，也可跳點去阿爾巴尼亞。" },
+      { id: "milos", name: "米洛斯島 Milos", enName: "Milos", region: "islands", regionLabel: "海島群島", tier: "must", tierLabel: "★ 實地推薦", duration: "多日跳島", bestSeason: "5–9月", transport: "PIR 搭快船約 3 小時", lat: 36.7460, lng: 24.4265, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Milos+Island+Greece", note: "白色岩岸與跳島秘境，質感很高。", tips: "推薦參加帆船出海看岩洞。" },
+      { id: "paros", name: "帕羅斯島 Paros", enName: "Paros", region: "islands", regionLabel: "海島群島", tier: "must", tierLabel: "★ 實地推薦", duration: "多日跳島", bestSeason: "5–9月", transport: "PIR 搭渡輪", lat: 37.0853, lng: 25.1489, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Paros+Greece", note: "基克拉澤斯群島熱門跳島點，步調親切。", tips: "可與 Naxos 排在一起。" },
+      { id: "naxos", name: "納克索斯島 Naxos", enName: "Naxos", region: "islands", regionLabel: "海島群島", tier: "must", tierLabel: "★ 實地推薦", duration: "多日跳島", bestSeason: "5–9月", transport: "Paros 搭船約 30 分鐘", lat: 37.1036, lng: 25.3763, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Naxos+Greece", note: "基克拉澤斯最大島，海灘與美食都很棒。", tips: "CP 值高、適合放空。" },
+      { id: "albania", name: "阿爾巴尼亞（跨國延伸）", enName: "Albania", region: "cross", regionLabel: "跨國跳點", tier: "check", tierLabel: "📍 踩點情懷", duration: "多日跳島", bestSeason: "5–10月", transport: "北希臘自駕／科孚島搭船", lat: 40.1500, lng: 19.6000, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Sarande+Albania", note: "純樸的鄉下感國家，許總那時好像是開車去，偏瘋。", tips: "從科孚島搭船過去較輕鬆。" },
+      { id: "rome", name: "羅馬（便宜機票跳點）", enName: "Rome, Italy", region: "cross", regionLabel: "跨國跳點", tier: "wish", tierLabel: "🔖 存了沒去", duration: "多日跳島", bestSeason: "全年皆宜", transport: "雅典飛羅馬約 2 小時", lat: 41.9028, lng: 12.4964, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Rome+Italy", note: "從希臘飛羅馬機票常比較便宜，可當雙國跳板。", tips: "適合搭配多點進出機票。" },
+      { id: "sofia", name: "保加利亞索菲亞（便宜機票跳點）", enName: "Sofia, Bulgaria", region: "cross", regionLabel: "跨國跳點", tier: "wish", tierLabel: "🔖 存了沒去", duration: "多日跳島", bestSeason: "春至秋季", transport: "雅典飛索菲亞／SKG 北上", lat: 42.6977, lng: 23.3219, hasPrivateLink: false, mapUrl: "https://www.google.com/maps/search/?api=1&query=Sofia+Bulgaria", note: "去索菲亞機票也常比較便宜，物價親切。", tips: "可作為巴爾幹半島延伸。" }
+    ];
+
+    const ROUTE_PACKAGES = [
+      {
+        title: "路線一｜雅典海岸與 PIR 港口美食 2 日",
+        badge: "不租車可玩・適合初訪",
+        color: "#0B3B60",
+        placeIds: ["sounio", "pir-thai", "marathon"],
+        steps: [
+          { day: "Day 1", desc: "雅典市區逛古蹟，傍晚去【海神殿】看海景夕陽。" },
+          { day: "Day 2", desc: "到 PIR 港口吃 Jenny 愛店「泰式但很台」餐廳，順遊【馬拉松小鎮】踩點。" }
+        ]
+      },
+      {
+        title: "路線二｜波羅奔尼薩西線 2 日自駕",
+        badge: "古蹟＋最美小鎮・推薦自駕",
+        color: "#3D6B4C",
+        placeIds: ["corinth", "mycenae-nafplio", "sparta"],
+        steps: [
+          { day: "Day 1", desc: "看【科林斯運河／衛城】與【邁錫尼遺址】，傍晚抵達最美小鎮【納夫普利翁】。" },
+          { day: "Day 2", desc: "逛納夫普利翁舊城，時間夠可往南踩點【斯巴達小鎮】。" }
+        ]
+      },
+      {
+        title: "路線三｜德爾菲 × 阿拉霍瓦 × 滑雪週末",
+        badge: "兩天一夜・冬天可滑雪",
+        color: "#C85A32",
+        placeIds: ["delphi", "arachova", "parnassos"],
+        steps: [
+          { day: "Day 1", desc: "逛世界肚臍【德爾菲】，下午去《太陽的後裔》取景山城【阿拉霍瓦】住一晚。" },
+          { day: "Day 2", desc: "冬天可上【Parnassos Ski Centre】滑雪，其他季節在山城散步喝咖啡。" }
+        ]
+      },
+      {
+        title: "路線四｜天空之城 × 溫泉 × 皮利翁山 3 日",
+        badge: "秘境山海＋咖啡放空",
+        color: "#1565A0",
+        placeIds: ["kamena-vourla", "meteora", "pelion", "pelion-cafe-1"],
+        steps: [
+          { day: "Day 1", desc: "北上途經【Kamena Vourla 溫泉】，傍晚看【天空之城 Meteora】。" },
+          { day: "Day 2–3", desc: "轉往【皮利翁山】喝景觀咖啡、去 Agios Ioannis 海邊吹海風。" }
+        ]
+      },
+      {
+        title: "路線五｜SKG 港城 × 瀑布溫泉 3 日",
+        badge: "秋冬泡湯・可搭 Local Tour",
+        color: "#6B4C9A",
+        placeIds: ["skg", "edessa-pozar", "olympus"],
+        steps: [
+          { day: "Day 1", desc: "逛【SKG】海濱與市區（1/6 期間有東正教聖誕市集）。" },
+          { day: "Day 2–3", desc: "跟 Local Tour 玩【Edessa 瀑布】與【Pozar 溫泉】，順遊【奧林帕斯山】。" }
+        ]
+      }
+    ];
+
+    let state = {
+      region: "all",
+      tier: "all",
+      duration: "all",
+      keyword: "",
+      selectedId: null,
+      savedIds: JSON.parse(localStorage.getItem("jenny_greece_saved") || "[]")
+    };
+
+    const map = L.map("greekMap", { zoomControl: true }).setView([38.3, 23.5], 6);
+    const streetLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18,
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(map);
+    const satelliteLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 18,
+      attribution: "&copy; Esri"
+    });
+
+    const markersLayer = L.layerGroup().addTo(map);
+    const routesLayer = L.layerGroup().addTo(map);
+
+    [
+      [[37.9838, 23.7275], [37.9429, 23.6465], [37.6502, 24.0245]],
+      [[37.9838, 23.7275], [37.9344, 22.9839], [37.5673, 22.8016], [37.0755, 22.4303]],
+      [[37.9838, 23.7275], [38.4824, 22.5010], [38.4801, 22.5878], [38.5562, 22.5784]],
+      [[38.7782, 22.7891], [39.7217, 21.6306], [39.4018, 22.9869], [39.4189, 23.1627]],
+      [[40.0856, 22.3586], [40.6401, 22.9444], [40.8017, 22.0468]],
+      [[37.9429, 23.6465], [37.4467, 25.3289], [37.0853, 25.1489], [37.1036, 25.3763], [36.3932, 25.4615], [35.2401, 24.8093]]
+    ].forEach((coords, i) => {
+      const colors = ["#0B3B60", "#3D6B4C", "#C85A32", "#1565A0", "#6B4C9A", "#0088A9"];
+      L.polyline(coords, { color: colors[i], weight: 3, opacity: 0.7, dashArray: "6, 6" }).addTo(routesLayer);
+    });
+
+    function getPinColor(tier) {
+      if (tier === "must") return "#C85A32";
+      if (tier === "check") return "#B8860B";
+      return "#1565A0";
+    }
+
+    function getStreetViewUrl(lat, lng) {
+      return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lng}`;
+    }
+
+    function getFilteredPlaces() {
+      return PLACES.filter(p => {
+        if (state.region !== "all" && p.region !== state.region) return false;
+        if (state.tier !== "all" && p.tier !== state.tier) return false;
+        if (state.duration !== "all" && p.duration !== state.duration) return false;
+        if (state.keyword.trim() !== "") {
+          const kw = state.keyword.trim().toLowerCase();
+          const hay = `${p.name} ${p.enName} ${p.regionLabel} ${p.note} ${p.tips}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderMapAndList() {
+      const filtered = getFilteredPlaces();
+      markersLayer.clearLayers();
+      const listEl = document.getElementById("placesList");
+      listEl.innerHTML = "";
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="place-card" style="text-align:center; padding:24px;">
+          <h3>找不到符合條件的景點 😅</h3>
+          <p style="color:var(--text-muted); font-size:0.85rem; margin-top:4px;">請切換「全部」或調整關鍵字。</p>
+        </div>`;
+        return;
+      }
+
+      filtered.forEach(p => {
+        const isSaved = state.savedIds.includes(p.id);
+        const pinColor = getPinColor(p.tier);
+        const symbol = p.tier === "must" ? "★" : (p.tier === "check" ? "!" : "♥");
+
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="custom-pin" style="background:${pinColor};"><span>${symbol}</span></div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 28],
+          popupAnchor: [0, -26]
+        });
+
+        const marker = L.marker([p.lat, p.lng], { icon });
+        marker.bindPopup(`
+          <div style="min-width:190px; font-family:'Noto Sans TC',sans-serif;">
+            <div style="font-size:11px; color:${pinColor}; font-weight:700;">${p.tierLabel} · ${p.duration}</div>
+            <strong style="font-size:13px; color:#0B3B60; display:block; margin:2px 0;">${p.name}</strong>
+            <p style="font-size:12px; color:#334155; margin:4px 0 6px;">${p.note}</p>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button onclick="openDetailModal('${p.id}')" style="background:#0B3B60;color:#fff;border:none;padding:4px 7px;border-radius:6px;font-size:11px;">📖 攻略</button>
+              <a href="${getStreetViewUrl(p.lat, p.lng)}" target="_blank" rel="noopener" style="background:#EEF5F0;color:#3D6B4C;text-decoration:none;padding:4px 7px;border-radius:6px;font-size:11px;font-weight:600;">🚶 街景</a>
+              <a href="${p.mapUrl}" target="_blank" rel="noopener" style="background:#FDF1EC;color:#C85A32;text-decoration:none;padding:4px 7px;border-radius:6px;font-size:11px;font-weight:600;">📍 地圖</a>
+            </div>
+          </div>
+        `);
+        marker.on("click", () => highlightCard(p.id));
+        marker.addTo(markersLayer);
+
+        const tierClass = p.tier === "must" ? "tag-must" : (p.tier === "check" ? "tag-check" : "tag-wish");
+        const card = document.createElement("article");
+        card.className = `place-card ${state.selectedId === p.id ? "selected" : ""}`;
+        card.id = `card-${p.id}`;
+        card.style.borderTopColor = pinColor;
+
+        card.innerHTML = `
+          <div class="badge-row">
+            <span class="tag ${tierClass}">${p.tierLabel}</span>
+            <span class="tag tag-day">${p.regionLabel} · ${p.duration}</span>
+            ${p.hasPrivateLink ? `<span class="tag tag-private">🔗 原藏連結</span>` : ""}
+          </div>
+          <h3>${p.name}</h3>
+          <div class="card-subtitle">${p.enName}</div>
+          <div class="jenny-note">💬 ${p.note}</div>
+          <div style="font-size:0.78rem; color:var(--text-muted);">🚗 ${p.transport}</div>
+          <div class="card-footer-actions" onclick="event.stopPropagation()">
+            <button type="button" class="btn-sm primary" onclick="openDetailModal('${p.id}')">📖 攻略</button>
+            <a href="${getStreetViewUrl(p.lat, p.lng)}" target="_blank" rel="noopener" class="btn-sm">🚶 街景</a>
+            <a href="${p.mapUrl}" target="_blank" rel="noopener" class="btn-sm">📍 地圖</a>
+            <button type="button" class="btn-sm ${isSaved ? "saved" : ""}" onclick="toggleSavePlace('${p.id}')">
+              ${isSaved ? "❤️ 已收藏" : "🤍 收藏"}
+            </button>
+          </div>
+        `;
+
+        card.addEventListener("click", () => {
+          state.selectedId = p.id;
+          map.flyTo([p.lat, p.lng], p.region === "islands" ? 9 : 10, { duration: 0.6 });
+          marker.openPopup();
+          document.querySelectorAll(".place-card").forEach(el => el.classList.remove("selected"));
+          card.classList.add("selected");
+          if (window.innerWidth <= 900) {
+            document.getElementById("mapCardAnchor").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        });
+
+        listEl.appendChild(card);
+      });
+    }
+
+    function highlightCard(id) {
+      state.selectedId = id;
+      document.querySelectorAll(".place-card").forEach(el => el.classList.remove("selected"));
+      const target = document.getElementById(`card-${id}`);
+      if (target) {
+        target.classList.add("selected");
+        target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function openDetailModal(id) {
+      const p = PLACES.find(item => item.id === id);
+      if (!p) return;
+      const isSaved = state.savedIds.includes(p.id);
+      const tierClass = p.tier === "must" ? "tag-must" : (p.tier === "check" ? "tag-check" : "tag-wish");
+
+      document.getElementById("modalContent").innerHTML = `
+        <div class="badge-row">
+          <span class="tag ${tierClass}">${p.tierLabel}</span>
+          <span class="tag tag-day">${p.regionLabel}</span>
+          ${p.hasPrivateLink ? `<span class="tag tag-private">🔗 Jenny 原藏連結</span>` : ""}
+        </div>
+        <h2 style="font-family:'Noto Serif TC',serif; color:var(--aegean-deep); font-size:1.24rem; margin-top:4px;">${p.name}</h2>
+        <div style="color:var(--text-muted); font-size:0.84rem; margin-bottom:10px;">${p.enName}</div>
+        <div class="jenny-note"><strong>💬 Jenny 筆記：</strong><br>${p.note}</div>
+        <div class="modal-info-grid">
+          <div class="modal-info-cell"><span>⏱️ 停留時間</span><strong>${p.duration}</strong></div>
+          <div class="modal-info-cell"><span>🌤️ 適合季節</span><strong>${p.bestSeason}</strong></div>
+          <div class="modal-info-cell"><span>🚗 交通方式</span><strong>${p.transport}</strong></div>
+        </div>
+        <div style="background:var(--aegean-sky); padding:11px 13px; border-radius:10px; font-size:0.86rem;">
+          <strong style="color:var(--aegean-deep);">💡 順遊建議：</strong>${p.tips}
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+          <a href="${p.mapUrl}" target="_blank" rel="noopener" class="btn-sm primary">📍 開啟 Google 地圖</a>
+          <a href="${getStreetViewUrl(p.lat, p.lng)}" target="_blank" rel="noopener" class="btn-sm">🚶 Google 街景</a>
+          <button type="button" class="btn-sm ${isSaved ? "saved" : ""}" onclick="toggleSavePlace('${p.id}'); openDetailModal('${p.id}');">
+            ${isSaved ? "❤️ 已在行程" : "🤍 加入行程"}
+          </button>
+        </div>
+      `;
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function renderRoutes() {
+      const grid = document.getElementById("routesGrid");
+      grid.innerHTML = ROUTE_PACKAGES.map((pkg, idx) => `
+        <div class="route-pkg-card" style="border-top: 4px solid ${pkg.color};">
+          <div>
+            <div class="route-pkg-header">
+              <span class="tag tag-day">${pkg.badge}</span>
+              <h3>${pkg.title}</h3>
+            </div>
+            <ul class="timeline-list">
+              ${pkg.steps.map(s => `<li><strong>${s.day}</strong>${s.desc}</li>`).join("")}
+            </ul>
+          </div>
+          <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border-light); display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-sm primary" onclick="addPackageToTrip(${idx})">➕ 整套加入行程</button>
+            <button type="button" class="btn-sm" onclick="focusPackageOnMap(${idx})">🗺️ 地圖看路線</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addPackageToTrip(idx) {
+      ROUTE_PACKAGES[idx].placeIds.forEach(id => {
+        if (!state.savedIds.includes(id)) state.savedIds.push(id);
+      });
+      syncSavedState();
+      alert("已將路線景點加入你的行程表！");
+    }
+
+    function focusPackageOnMap(idx) {
+      switchTab("map-view");
+      const pts = ROUTE_PACKAGES[idx].placeIds.map(id => PLACES.find(p => p.id === id)).filter(Boolean);
+      if (pts.length > 0) map.fitBounds(L.latLngBounds(pts.map(p => [p.lat, p.lng])), { padding: [40, 40] });
+    }
+
+    function toggleSavePlace(id) {
+      if (state.savedIds.includes(id)) state.savedIds = state.savedIds.filter(item => item !== id);
+      else state.savedIds.push(id);
+      syncSavedState();
+    }
+
+    function syncSavedState() {
+      localStorage.setItem("jenny_greece_saved", JSON.stringify(state.savedIds));
+      document.getElementById("savedCountBadge").textContent = state.savedIds.length;
+      document.getElementById("dockSavedCount").textContent = state.savedIds.length;
+      renderMapAndList();
+      renderPlanner();
+    }
+
+    function renderPlanner() {
+      const season = document.getElementById("seasonSelect").value;
+      const tipBox = document.getElementById("seasonTipBox");
+      if (season === "winter") {
+        tipBox.innerHTML = "❄️ <strong>冬季提醒：</strong>淡季每月第一個星期天雅典古蹟免費；東正教聖誕節慶在 <strong>1/6</strong>。";
+      } else if (season === "summer") {
+        tipBox.innerHTML = "☀️ <strong>夏季提醒：</strong>6–9 月海島船票與住宿建議提早預訂，古蹟建議早點去避開烈日。";
+      } else {
+        tipBox.innerHTML = "🌸 <strong>春秋提醒：</strong>4–5 月與 10 月氣候舒服，部分離島 10 月底後船班會減少。";
+      }
+
+      const listEl = document.getElementById("savedTripList");
+      if (state.savedIds.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; padding:28px 12px; color:var(--text-muted); font-size:0.88rem;">
+          目前尚未收藏景點，可點卡片上的「🤍 收藏」或到「路線懶人包」整套加入！
+        </div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.savedIds.map((id, index) => {
+        const p = PLACES.find(item => item.id === id);
+        if (!p) return "";
+        return `
+          <div class="saved-item-row">
+            <div>
+              <span class="tag tag-day">第 ${index + 1} 站 · ${p.regionLabel}</span>
+              <strong style="display:block; font-size:0.96rem; color:var(--aegean-deep); margin-top:3px;">${p.name}</strong>
+            </div>
+            <div style="display:flex; gap:5px;">
+              <button type="button" class="btn-sm" onclick="moveSavedItem(${index}, -1)" ${index === 0 ? "disabled" : ""}>↑</button>
+              <button type="button" class="btn-sm" onclick="moveSavedItem(${index}, 1)" ${index === state.savedIds.length - 1 ? "disabled" : ""}>↓</button>
+              <a href="${p.mapUrl}" target="_blank" rel="noopener" class="btn-sm">📍</a>
+              <button type="button" class="btn-sm" onclick="toggleSavePlace('${p.id}')">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function moveSavedItem(index, dir) {
+      const targetIdx = index + dir;
+      if (targetIdx < 0 || targetIdx >= state.savedIds.length) return;
+      const temp = state.savedIds[index];
+      state.savedIds[index] = state.savedIds[targetIdx];
+      state.savedIds[targetIdx] = temp;
+      syncSavedState();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.querySelectorAll(".view-section").forEach(s => s.classList.toggle("active", s.id === tabId));
+      if (tabId === "map-view") setTimeout(() => map.invalidateSize(), 120);
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll("[data-region]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-region]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.region = btn.dataset.region;
+        renderMapAndList();
+      });
+    });
+    document.querySelectorAll("[data-tier]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-tier]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.tier = btn.dataset.tier;
+        renderMapAndList();
+      });
+    });
+    document.getElementById("durationFilter").addEventListener("change", e => { state.duration = e.target.value; renderMapAndList(); });
+    document.getElementById("keywordInput").addEventListener("input", e => { state.keyword = e.target.value; renderMapAndList(); });
+
+    document.getElementById("mobileCtrlBtn").addEventListener("click", () => {
+      document.getElementById("mapOverlayControls").classList.toggle("mobile-open");
+    });
+
+    document.getElementById("btnStreetLayer").addEventListener("click", () => {
+      map.removeLayer(satelliteLayer);
+      streetLayer.addTo(map);
+      document.getElementById("btnStreetLayer").classList.add("active");
+      document.getElementById("btnSatLayer").classList.remove("active");
+    });
+    document.getElementById("btnSatLayer").addEventListener("click", () => {
+      map.removeLayer(streetLayer);
+      satelliteLayer.addTo(map);
+      document.getElementById("btnSatLayer").classList.add("active");
+      document.getElementById("btnStreetLayer").classList.remove("active");
+    });
+    document.getElementById("toggleRoutesCheck").addEventListener("change", e => {
+      if (e.target.checked) routesLayer.addTo(map);
+      else map.removeLayer(routesLayer);
+    });
+    document.querySelectorAll(".jump-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [lat, lng] = btn.dataset.center.split(",").map(Number);
+        map.flyTo([lat, lng], Number(btn.dataset.zoom), { duration: 0.7 });
+        document.getElementById("mapOverlayControls").classList.remove("mobile-open");
+      });
+    });
+
+    document.getElementById("toggleTipsBtn").addEventListener("click", () => {
+      const collapsed = document.getElementById("tipsGrid").classList.toggle("collapsed");
+      document.getElementById("tipsToggleText").textContent = collapsed ? "展開 ▼" : "收合 ▲";
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("detailModal").classList.remove("open"));
+    document.getElementById("detailModal").addEventListener("click", e => { if (e.target.id === "detailModal") e.target.classList.remove("open"); });
+
+    document.getElementById("dockToMap").addEventListener("click", () => {
+      switchTab("map-view");
+      document.getElementById("mapCardAnchor").scrollIntoView({ behavior: "smooth" });
+    });
+    document.getElementById("dockToList").addEventListener("click", () => {
+      switchTab("map-view");
+      document.getElementById("placesListAnchor").scrollIntoView({ behavior: "smooth" });
+    });
+    document.getElementById("dockToPlanner").addEventListener("click", () => {
+      switchTab("planner-view");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("seasonSelect").addEventListener("change", renderPlanner);
+    document.getElementById("clearTripBtn").addEventListener("click", () => { state.savedIds = []; syncSavedState(); });
+    document.getElementById("copyTripBtn").addEventListener("click", () => {
+      if (state.savedIds.length === 0) { alert("請先收藏景點喔！"); return; }
+      const lines = ["🇬🇷 Jenny 希臘私房推薦行程：", ""];
+      state.savedIds.forEach((id, i) => {
+        const p = PLACES.find(item => item.id === id);
+        if (p) {
+          lines.push(`${i + 1}. 【${p.regionLabel}】${p.name}（${p.duration}）`);
+          lines.push(`   💬 ${p.note}`);
+          lines.push(`   📍 ${p.mapUrl}`);
+        }
+      });
+      navigator.clipboard.writeText(lines.join("\n")).then(() => alert("已複製行程文字，可直接貼到 LINE！"));
+    });
+
+    renderRoutes();
+    syncSavedState();
+  </script>
+</body>
+</html>
