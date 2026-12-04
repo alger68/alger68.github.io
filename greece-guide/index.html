@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>希臘私房手冊</title>
+<link href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friend's well-made travel handbook — warm, practical, unhurried.
+   IDEA: a Cycladic ferry-and-island booklet: whitewash pages, Aegean blue covers, tabs like ticket stubs.
+   PICTURE: the live map of Greece with numbered pins is the hero of the first screen.
+   COLOUR and TYPE: Aegean blue dominant, whitewash support, bougainvillea accent; GFS Didot for Greek/Latin display, Noto Serif TC titles, Noto Sans TC body.
+   LAYOUT: sticky tab bar + search; each tab a full view; map + detail panel side by side, stacked under 900px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F8FB,#0E1622);--card:light-dark(#FFFFFF,#162232);--ink:light-dark(#0F2440,#E8EEF6);--soft:light-dark(#4A5D74,#A9B8CA);
+--line:light-dark(#DCE5EE,#26354A);--blue:light-dark(#1F55A5,#7FA8E8);--blueBg:light-dark(#1F55A5,#14325F);--pink:light-dark(#C2306F,#F07BAE);
+--ga:light-dark(#1F55A5,#7FA8E8);--gb:light-dark(#5E6B2F,#B4C27A);--gc:light-dark(#7B4B94,#C59BDB);--gd:light-dark(#0F7F89,#6ACBD3);--ge:light-dark(#6B7A8C,#A3B0BF)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.15;text-wrap:balance;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.top{background:var(--blueBg);color:#fff;padding:22px max(5vw,16px) 0}
+.brand{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;max-width:1240px;margin:0 auto}
+.greek{font-family:"GFS Didot",serif;font-size:clamp(44px,7vw,76px);line-height:.9}
+.brand h1{font-size:clamp(22px,3vw,30px);color:#fff;padding-bottom:6px}
+.brand p{margin:0 0 8px auto;font-size:14px;opacity:.85;max-width:30em}
+nav{position:sticky;top:0;z-index:5;background:var(--blueBg)}
+.tabs{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:14px max(5vw,16px) 0;scrollbar-width:none}
+.tabs a{flex:none;color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px 10px 0 0;font-weight:500;min-height:44px;opacity:.8}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1;font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,36px) max(5vw,16px) 60px}
+.search{display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.search input{flex:1 1 260px;font-size:16px;padding:11px 16px;border-radius:24px;border:1.5px solid var(--line);background:var(--card);min-height:44px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:22px;padding:8px 14px;min-height:40px;font-size:14px;display:inline-flex;align-items:center;gap:7px}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.explore{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.map{position:relative;aspect-ratio:1000/1080;border-radius:14px;overflow:hidden;background:#CFE2EC}
+.map img{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0;box-shadow:0 1px 4px rgba(15,36,64,.35);transition:transform .15s}
+.pin.saved{background:#fff!important;border-width:3px}
+.pin.on{transform:translate(-50%,-50%) scale(1.35);z-index:3}
+.pin.dim{opacity:.18}
+.tag{position:absolute;transform:translate(16px,-50%);background:#fff;color:#0F2440;font-size:12px;font-weight:700;padding:1px 7px;border-radius:9px;white-space:nowrap;pointer-events:none}
+.tag.l{transform:translate(calc(-100% - 16px),-50%)}
+.panel{background:var(--card);border-radius:14px;padding:24px;position:sticky;top:80px}
+.panel h2{font-size:30px;margin:6px 0 2px}
+.en{font-family:"GFS Didot",serif;color:var(--soft);font-size:18px}
+.facts{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px 12px;margin:18px 0;font-size:15px}
+.facts dt{color:var(--soft)}.facts dd{margin:0}
+.note{border-left:0;background:light-dark(#FDEEF4,#3A1A2A);border-radius:10px;padding:12px 14px;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.btn{border:0;border-radius:22px;padding:10px 18px;min-height:44px;background:var(--blue);color:light-dark(#fff,#0E1622);font-weight:700;text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+select{min-height:44px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border-radius:14px;padding:18px;border:1.5px solid transparent;text-align:left;display:flex;flex-direction:column;gap:6px;width:100%}
+.card:hover{border-color:var(--line)}
+.card h3{font-size:19px;display:flex;gap:10px;align-items:center}
+.num{width:26px;height:26px;border-radius:50%;color:#fff;font:700 12px "Noto Sans TC";display:grid;place-items:center;flex:none}
+.meta{font-size:14px;color:var(--soft)}
+.badge{display:inline-block;font-size:12.5px;font-weight:700;color:var(--pink);border:1.5px solid currentColor;border-radius:10px;padding:0 8px;margin-left:auto}
+.sec{margin-top:36px}.sec>h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}.lead{color:var(--soft);margin:0 0 18px;max-width:42em}
+.food{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.food .card h3{font-size:20px}
+.gr{font-family:"GFS Didot",serif;font-size:17px;color:var(--soft);font-weight:400}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:500}
+td.t{white-space:nowrap;font-weight:700;color:var(--blue)}
+.stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:28px}
+.st{background:var(--blueBg);color:#fff;border-radius:14px;padding:18px}
+.st b{font-size:18px;display:block;margin-bottom:4px}
+.plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.day{background:var(--card);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.day h3{font-size:20px;display:flex;align-items:center}
+.day h3 button{margin-left:auto}
+.item{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.item span.n{flex:1}
+.ib{border:0;background:transparent;width:36px;height:36px;border-radius:50%;color:var(--soft);font-size:16px}
+.ib:hover{background:var(--line)}
+.empty{color:var(--soft);font-size:14px;padding:10px 0}
+.tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.tip{background:var(--card);border-radius:14px;padding:20px}
+.tip h3{font-size:20px;margin-bottom:6px}
+.tip label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:15px}
+.tip input{width:20px;height:20px;margin-top:3px;accent-color:var(--blue)}
+.small{font-size:13px;color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+@media(max-width:900px){.explore{grid-template-columns:minmax(0,1fr)}.panel{position:static}.tag{display:none}}
+@media(max-width:600px){.pin{width:22px;height:22px;font-size:10px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-6.5em;color:var(--soft);font-size:13px}.brand p{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="brand">
+<div class="greek">Ελλάδα</div>
+<h1>希臘私房手冊</h1>
+<p>朋友在希臘工作那幾年走過、存著想去的 25 個地方，加上怎麼去、吃什麼，排成你自己的行程。</p>
+</div>
+</header>
+<nav aria-label="分頁">
+<div class="tabs" id="tabs">
+<a href="#explore">地圖探索</a><a href="#spots">景點</a><a href="#food">美食</a><a href="#transport">交通</a><a href="#plan">行程表</a><a href="#handbook">出發手冊</a>
+</div>
+</nav>
+
+<main class="wrap">
+<div class="search" id="searchbar">
+<input id="q" type="search" placeholder="搜尋景點、美食、交通，例如：溫泉、渡輪、德爾菲" aria-label="搜尋">
+<div class="chips" id="chips"></div>
+</div>
+
+<section id="v-explore">
+<div class="explore">
+<div class="map" id="map"><img src="map.svg" alt="希臘地圖，標出 25 個推薦地點"></div>
+<aside class="panel" id="panel" aria-live="polite"></aside>
+</div>
+</section>
+
+<section id="v-spots" hidden>
+<div class="row" style="margin:0 0 16px"><button class="chip" id="savedOnly" aria-pressed="false">只看 存了還沒去</button></div>
+<div class="grid" id="cards"></div>
+</section>
+
+<section id="v-food" hidden>
+<h2 style="font-size:clamp(24px,3vw,32px)">到了當地吃什麼</h2>
+<p class="lead">每道菜標了在哪裡吃最對味，點地名可以跳回地圖看位置。</p>
+<div class="food" id="foods"></div>
+</section>
+
+<section id="v-transport" hidden>
+<h2 style="font-size:clamp(24px,3vw,32px);margin-bottom:6px">從雅典怎麼出發</h2>
+<p class="lead">雅典有三個長途巴士站加一個港口，先認清楚目的地從哪個站走。車程是大眾運輸的大約時間，班次隨季節變，出發前再查官網。</p>
+<div class="stations" id="stations"></div>
+<table class="stack"><thead><tr><th>地點</th><th>車程</th><th>怎麼去</th><th>建議</th></tr></thead><tbody id="trows"></tbody></table>
+</section>
+
+<section id="v-plan" hidden>
+<h2 style="font-size:clamp(24px,3vw,32px);margin-bottom:6px">我的行程表</h2>
+<p class="lead">先套一個範本再改，或從空白開始；在地圖或景點卡按「加入行程」也會放進來。行程存在這台裝置的瀏覽器裡。</p>
+<div class="row" style="margin:0 0 18px">
+<span class="small">範本：</span><span id="presets" class="chips"></span>
+</div>
+<div class="plan" id="days"></div>
+<div class="row">
+<button class="btn ghost" id="addDay">新增一天</button>
+<button class="btn ghost" id="copyPlan">複製行程文字</button>
+<button class="btn ghost" id="clearPlan">清空重來</button>
+</div>
+</section>
+
+<section id="v-handbook" hidden>
+<h2 style="font-size:clamp(24px,3vw,32px);margin-bottom:6px">出發手冊</h2>
+<p class="lead">出發前該知道的事，和一份打包、訂票清單，勾選會記在這台裝置上。</p>
+<div class="tips" id="tips"></div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const G={a:{t:'雅典出發，當天來回',c:'var(--ga)'},b:{t:'往北的週末',c:'var(--gb)'},c:{t:'北希臘，住塞薩洛尼基',c:'var(--gc)'},d:{t:'島嶼',c:'var(--gd)'},e:{t:'便宜機票',c:'var(--ge)'}};
+// id, group, saved, x, y (on 1000x1080 map), tag side, name, english, time, how, stay, jenny, keywords
+const S=[
+['athens','a',0,473,656,'r','雅典','Athens','基地','國際航班抵達，地鐵和機場快線進市區。','至少兩天：衛城、古市集、國家考古博物館。','以前上班的地方附近有一家很愛、泰式但很台的餐廳。','衛城 博物館 餐廳'],
+['sounion','a',0,502,697,'r','海神殿','Sounion','巴士約 2 小時','Pedion Areos 公園旁搭 KTEL 橘色巴士，沿海線風景好；自駕約 1 小時 15 分。','傍晚到，看完夕陽再回。班次不多，先查好回程。','一日遊。','夕陽 神殿 海邊'],
+['marathon','a',0,496,633,'r','馬拉松小鎮','Marathon','巴士約 1–1.5 小時','同一區搭 KTEL 巴士；自駕約 45 分鐘。42 公里正是馬拉松距離的由來。','考古博物館週二休館，墳丘全天開放。','馬拉松起源地，不確定如何，只覺得踩點很酷。','跑步'],
+['corinth','a',0,397,662,'l','科林斯運河、衛城','Corinth','火車約 1 小時','郊區火車 Proastiakos 到科林斯；或 Kifissos 站搭巴士約 1 小時 10 分到運河旁的 Isthmos。','可和邁錫尼排同一天自駕。','一日遊。','運河 火車'],
+['nafplio','a',0,378,708,'r','邁錫尼、納夫普利翁','Mycenae · Nafplio','巴士約 2 小時','Kifissos 站搭往 Nafplio 的巴士，班次多；中途 Fichti 下車，走 2 公里到邁錫尼遺址。','一天看兩處有點趕，想慢慢逛可在納夫普利翁住一晚。','納夫普利翁曾被報導為希臘最美小鎮之一。','小鎮 遺址'],
+['sparta','a',0,341,771,'l','斯巴達','Sparti','巴士約 3.5 小時','Kifissos 站搭往 Sparti 的巴士；拜占庭古城 Mystras 從斯巴達再轉車 15 分鐘。','當天來回車程長，自駕約 2.5 小時比較實際。','斯巴達教育的起源地，踩點很酷。','古城'],
+['delphi','b',0,338,596,'l','德爾菲','Delphi','巴士約 3 小時','Liosion 站搭往 Delphi 的巴士，同一班先停阿拉霍瓦。','週末兩天：一天遺址，一天山城。','神話中「世界的肚臍」。','神話 遺址'],
+['arachova','b',0,362,606,'b','阿拉霍瓦','Arachova','和德爾菲同一班巴士','與德爾菲相距約 10 公里，計程車約 15 分鐘。','住這裡，白天去德爾菲，冬天可上雪場。','山城，《太陽的後裔》取景地。','山城 韓劇'],
+['parnassos','b',1,368,574,'l','Parnassos 滑雪場','Parnassos Ski Centre','自駕約 2.5 小時','冬天有清晨從雅典出發的滑雪巴士；住阿拉霍瓦離雪場約 12 公里。','雪季大約 12 月到隔年春天，看降雪而定。','被推薦冬天滑雪的地方，存了沒去。','滑雪 冬天'],
+['kamena','b',1,384,548,'r','Kamena Vourla','Kamena Vourla','往北國道沿線','溫泉小鎮，就在雅典往北的國道旁，開車往德爾菲或皮利翁時可以順路停。','北上途中泡湯過夜的一站。','還在希臘時被推播到的溫泉旅館，存了沒去。','溫泉'],
+['meteora','b',0,260,429,'r','天空之城','Meteora','約 4.5–6 小時','直達火車暫停中，改坐到 Paleofarsalos 轉接駁巴士；或 Liosion 站搭巴士到 Trikala，再轉車到 Kalambaka。','至少住一晚，看修道院的日出和日落。','週末兩天。','修道院 火車'],
+['pelion','b',1,404,471,'r','皮利翁山','Mount Pelion','巴士約 4 小時到 Volos','Liosion 站搭巴士到 Volos，再轉當地巴士上山城 Makrinitsa、Portaria；村子分散，最好租車。','夏天山上涼、海邊可游泳，Agios Ioannis 海灘在山的另一側。','附近的海邊 Paralia Agios Ioannis，還有可以搭配的咖啡廳，存了沒去。','海邊 咖啡 山城'],
+['skg','c',0,393,307,'r','塞薩洛尼基','Thessaloniki (SKG)','火車約 4–5 小時','雅典搭 InterCity 火車，每天班次不多要先訂；國內線約 50 分鐘。','北邊大城、港口，以這裡為據點玩北希臘。','比較有西北歐氛圍，會有聖誕市集，希臘東正教過到 1/6。','聖誕市集 港口'],
+['olympus','c',1,334,381,'r','奧林帕斯山','Mount Olympus','火車約 50 分鐘','SKG 搭火車到 Litochoro，車站在海邊、離村子 6.5 公里要搭計程車；登山口 Prionia 海拔 1100 公尺。','春天溪水和花最漂亮，也有 SKG 出發的一日團。','神話眾神的故鄉，存了沒去。','登山 神話'],
+['edessa','c',0,303,286,'l','Edessa 瀑布、Pozar 溫泉','Edessa · Pozar','一日團約 8–10 小時','從 SKG 跟當地一日遊團最省事，先泡約 37°C 的露天溫泉，再看瀑布。','當天來回。','可搭配 local tour 去。','溫泉 瀑布'],
+['albania','c',0,95,259,'r','阿爾巴尼亞','Albania','自駕','鄰國，鄉間路況要有心理準備。','開車旅行。','純樸的鄉下國家，有朋友開車去過。','自駕 出國'],
+['zakynthos','d',0,171,681,'l','札金索斯','Zakynthos','飛機約 1 小時','國內線最快；或 Kifissos 站搭巴士到 Kyllini 港約 3.5 小時，再坐渡輪 1 小時 15 分。','沉船灣只能搭船進去，崖上有觀景點。','跟歐洲人聊過，他們都喜歡去西邊這附近的島。','沉船灣 海灘'],
+['corfu','d',0,87,442,'r','科孚島','Corfu','搭國內線','在西北邊的愛奧尼亞海，從雅典飛最省時間。','',' ','海島'],
+['mykonos','d',0,635,723,'r','米克諾斯','Mykonos','船 2.5–5 小時','比雷埃夫斯港搭船，高速船約 2.5 小時，傳統船 4–5 小時。','夏天最熱鬧。','是趴踢的島。','派對 渡輪'],
+['paros','d',0,612,772,'l','Paros','Paros','船約 4 小時','比雷埃夫斯港出發，和 Naxos 同一條航線。','可和 Naxos 一起跳。','',' 渡輪'],
+['naxos','d',0,650,772,'r','Naxos','Naxos','船 3.5–4.5 小時','高速船約 3.5 小時，平均約 4.5 小時。','和 Paros 相鄰，生活感強。','','渡輪 起司'],
+['milos','d',0,544,818,'l','Milos','Milos','船 2.5–7 小時','高速船最快約 2.5 小時，平均約 4 小時；當天來回太趕。','至少住兩晚。','','渡輪 海灘'],
+['santorini','d',0,645,856,'r','聖托里尼','Santorini','船 4.5–8 小時','高速船約 4.5 小時，Blue Star 傳統船約 8 小時，也可以飛。','看夕陽、喝在地白酒。','貴，但還是值得去。','夕陽 渡輪 葡萄酒'],
+['crete','d',0,561,994,'r','克里特島','Crete','夜船約 8 小時','比雷埃夫斯到 Heraklion 有過夜船；也可從聖托里尼轉船約 2 小時。','希臘最大島，至少三天。','希臘的發源地，有兩個世界排名前幾的海灘。','海灘 夜船'],
+['sofia','e',0,431,46,'r','索菲亞、羅馬','Sofia · Rome','飛機','從希臘飛這兩地的機票特別便宜。','順便出國玩一趟。','不知道為什麼只有去這些地方機票比較便宜。','機票']
+].map(r=>({id:r[0],g:r[1],saved:!!r[2],x:r[3],y:r[4],side:r[5],name:r[6],en:r[7],time:r[8],how:r[9],stay:r[10],jenny:r[11].trim(),kw:r[12]}));
+S.forEach((s,i)=>s.n=i+1);
+const byId=Object.fromEntries(S.map(s=>[s.id,s]));
+const F=[
+['Bougatsa','Μπουγάτσα','skg','塞薩洛尼基的早餐酥皮派，內餡有甜的奶醬撒肉桂，也有鹹的起司或絞肉。早上去吃，過了中午就沒那麼新鮮。'],
+['Frappé 冰咖啡','Φραπέ','skg','即溶咖啡加冰水搖出泡沫，1957 年在塞薩洛尼基國際博覽會上誕生。'],
+['公雞燉麵','Κόκορας με χυλοπίτες','skg','北希臘的家常菜，公雞和自製麵條一起用番茄醬慢燉。'],
+['Gyros、Moussaka','Γύρος · Μουσακάς','athens','兩道最有名的希臘菜，在雅典最好找。'],
+['Fava 黃豆泥','Φάβα','santorini','聖托里尼在地豆子打成的金黃色豆泥，淋橄欖油、配洋蔥。'],
+['番茄球','Ντοματοκεφτέδες','santorini','用聖托里尼小番茄加洋蔥、薄荷炸成的番茄餅，配一杯在地 Assyrtiko 白酒。'],
+['Dakos','Ντάκος','crete','克里特的大麥脆餅鋪上番茄碎、軟起司，淋橄欖油、撒奧勒岡。'],
+['Kalitsounia','Καλιτσούνια','crete','克里特的小起司派，另一道島上必吃。'],
+['Louza 風乾豬肉','Λούζα','mykonos','米克諾斯的香料風乾豬里肌，配酒剛好。'],
+['泰式但很台的餐廳','私房推薦','athens','以前上班的地方附近很愛的一家，想家時去。']
+];
+const ST=[['Kifissos 站','往伯羅奔尼撒：科林斯、納夫普利翁、斯巴達、往札金索斯'],['Liosion 站','往北：德爾菲、阿拉霍瓦、Volos（皮利翁）、Trikala（天空之城）'],['Pedion Areos 公園旁','阿提卡近郊橘色巴士：海神殿、馬拉松'],['比雷埃夫斯港','往愛琴海各島的船都從這裡出發']];
+const PRE={
+'雅典 + 經典一週':[['athens'],['athens'],['sounion'],['delphi','arachova'],['meteora'],['meteora'],['nafplio']],
+'跳島 10 天':[['athens'],['mykonos'],['mykonos'],['paros','naxos'],['naxos'],['santorini'],['santorini'],['crete'],['crete'],['crete']],
+'北希臘 5 天':[['skg'],['edessa'],['olympus'],['meteora'],['skg']]};
+const TIPS=[
+['冬天省門票',['11 月到 3 月，每月第一和第三個星期天，衛城、國家考古博物館、德爾菲、邁錫尼等國營古蹟免費。','新衛城博物館不在免費範圍內，另外買票。']],
+['冬天跳島要早訂',['11 月到 3 月高速船大多停航，只剩傳統大船，航程更長、班次更少。','夏天熱門航線也要提早訂。']],
+['天空之城的火車',['雅典直達 Kalambaka 的火車目前暫停，要先坐到 Paleofarsalos 再轉接駁巴士。','不想轉車可以搭巴士到 Trikala 再轉車。']],
+['希臘的聖誕節',['東正教的聖誕假期過到 1/6，塞薩洛尼基的聖誕市集可以晚點去。']],
+['出發前清單',['訂好往返機票，考慮從羅馬或索菲亞進出更便宜','查 KTEL 巴士與火車官網的當週班次','冬天去德爾菲、阿拉霍瓦要帶保暖衣物','跳島前先確認渡輪公司與碼頭','準備國際駕照（打算自駕的話）'],1]
+];
+let st={};try{st=JSON.parse(localStorage.getItem('jg')||'{}')}catch(e){}
+st.days=st.days||[[],[],[]];st.done=st.done||{};
+const save=()=>{try{localStorage.setItem('jg',JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+let grp=null,sel='athens',savedOnly=false,q='';
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)};
+const match=s=>(!grp||s.g===grp)&&(!savedOnly||s.saved)&&(!q||(s.name+s.en+s.how+s.stay+s.jenny+s.kw+s.time).toLowerCase().includes(q));
+const num=s=>`<span class="num" style="background:${G[s.g].c}">${s.n}</span>`;
+const gmap=s=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.en.split(' · ')[0]+', Greece');
+const dayOpts=()=>st.days.map((d,i)=>`<option value="${i}">第 ${i+1} 天</option>`).join('');
+function chips(){$('chips').innerHTML=`<button class="chip" data-g="" aria-pressed="${!grp}">全部</button>`+Object.entries(G).map(([k,v])=>`<button class="chip" data-g="${k}" aria-pressed="${grp===k}"><span class="dot" style="background:${v.c}"></span>${v.t}</button>`).join('')}
+function pins(){$('map').innerHTML='<img src="map.svg" alt="希臘地圖，標出 25 個推薦地點">'+S.map(s=>{const l=s.x/10+'%',t=s.y/10.8+'%',d=match(s)?'':' dim';return `<button class="pin${s.saved?' saved':''}${s.id===sel?' on':''}${d}" style="left:${l};top:${t};background:${G[s.g].c};${s.saved?'color:'+G[s.g].c+';border-color:'+G[s.g].c:''}" data-id="${s.id}" aria-label="${s.n} ${s.name}">${s.n}</button>`+(d?'':`<span class="tag${s.side==='l'?' l':''}" style="left:${l};top:${s.side==='b'?`calc(${t} + 22px)`:t};${s.side==='b'?'transform:translate(-50%,0)':''}">${s.name}</span>`)}).join('')}
+function panel(){const s=byId[sel];$('panel').innerHTML=`<div style="display:flex;gap:10px;align-items:center">${num(s)}<span class="meta">${G[s.g].t}</span>${s.saved?'<span class="badge">存了沒去</span>':''}</div>
+<h2>${s.name}</h2><div class="en">${s.en}</div>
+<dl class="facts"><dt>車程</dt><dd><b>${s.time}</b></dd><dt>怎麼去</dt><dd>${s.how}</dd>${s.stay?`<dt>建議</dt><dd>${s.stay}</dd>`:''}</dl>
+${s.jenny?`<div class="note"><b>私房筆記：</b>${s.jenny}</div>`:''}
+${F.filter(f=>f[2]===s.id).length?`<p class="meta" style="margin:14px 0 0">當地必吃：${F.filter(f=>f[2]===s.id).map(f=>f[0]).join('、')}</p>`:''}
+<div class="row"><select id="pday" aria-label="選擇第幾天">${dayOpts()}</select><button class="btn" id="padd">加入行程</button><a class="btn ghost" href="${gmap(s)}" target="_blank" rel="noopener">在 Google 地圖開啟</a></div>`}
+function cards(){const l=S.filter(match);$('cards').innerHTML=l.length?l.map(s=>`<button class="card" data-id="${s.id}"><h3>${num(s)}${s.name}${s.saved?'<span class="badge">存了沒去</span>':''}</h3><div class="meta">${s.en}</div><div><b>${s.time}</b></div><div class="meta">${s.stay||s.how}</div></button>`).join(''):'<p class="empty">沒有符合的景點，換個關鍵字或分類試試。</p>'}
+function foods(){const l=F.filter(f=>!q||(f.join('')+byId[f[2]].name).toLowerCase().includes(q));$('foods').innerHTML=l.length?l.map(f=>{const s=byId[f[2]];return `<div class="card"><h3>${f[0]}</h3><div class="gr">${f[1]}</div><p style="margin:4px 0">${f[3]}</p><a href="#explore" data-go="${s.id}" class="meta">${s.n}・${s.name}，在地圖上看</a></div>`}).join(''):'<p class="empty">沒有符合的美食。</p>'}
+function transport(){$('stations').innerHTML=ST.map(x=>`<div class="st"><b>${x[0]}</b>${x[1]}</div>`).join('');const l=S.filter(match);$('trows').innerHTML=l.map(s=>`<tr><td><b>${s.n} ${s.name}</b></td><td class="t">${s.time}</td><td>${s.how}</td><td>${s.stay}</td></tr>`).join('')}
+function plan(){$('presets').innerHTML=Object.keys(PRE).map(k=>`<button class="chip" data-pre="${k}">${k}</button>`).join('');
+$('days').innerHTML=st.days.map((d,i)=>`<div class="day"><h3>第 ${i+1} 天<button class="ib" data-rmday="${i}" aria-label="刪除第 ${i+1} 天">✕</button></h3>${d.length?d.map((id,j)=>{const s=byId[id];return `<div class="item">${num(s)}<span class="n">${s.name}<br><span class="small">${s.time}</span></span><button class="ib" data-mv="${i},${j},-1" aria-label="往前">↑</button><button class="ib" data-mv="${i},${j},1" aria-label="往後">↓</button><button class="ib" data-rm="${i},${j}" aria-label="移除">✕</button></div>`}).join(''):'<div class="empty">還沒有安排，從下面選一個地方。</div>'}<select data-add="${i}" aria-label="加入地點到第 ${i+1} 天"><option value="">＋ 加入地點</option>${S.map(s=>`<option value="${s.id}">${s.n} ${s.name}</option>`).join('')}</select></div>`).join('')}
+function tips(){$('tips').innerHTML=TIPS.map((t,i)=>`<div class="tip"><h3>${t[0]}</h3>${t[2]?t[1].map((x,j)=>`<label><input type="checkbox" data-ck="${i}-${j}" ${st.done[i+'-'+j]?'checked':''}>${x}</label>`).join(''):t[1].map(x=>`<p style="margin:6px 0">${x}</p>`).join('')}</div>`).join('')}
+const views=['explore','spots','food','transport','plan','handbook'];
+function route(){let v=location.hash.slice(1);if(!views.includes(v))v='explore';views.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});$('searchbar').hidden=v==='plan'||v==='handbook';render()}
+function render(){chips();pins();panel();cards();foods();transport();plan();tips()}
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
+if(t.dataset.g!==undefined){grp=t.dataset.g||null;render()}
+else if(t.classList.contains('pin')||t.classList.contains('card')&&t.dataset.id){sel=t.dataset.id;if(location.hash!=='#explore'&&t.classList.contains('card'))location.hash='explore';render();if(innerWidth<900)$('panel').scrollIntoView({behavior:'smooth'})}
+else if(t.dataset.go){sel=t.dataset.go}
+else if(t.id==='padd'){const d=+$('pday').value;st.days[d].push(sel);save();plan();toast(`已加入第 ${d+1} 天`)}
+else if(t.id==='savedOnly'){savedOnly=!savedOnly;t.setAttribute('aria-pressed',savedOnly);render()}
+else if(t.dataset.pre){st.days=PRE[t.dataset.pre].map(d=>[...d]);save();plan();toast('已套用範本，可以再調整')}
+else if(t.dataset.rmday){st.days.splice(+t.dataset.rmday,1);if(!st.days.length)st.days=[[]];save();plan()}
+else if(t.dataset.mv){const[i,j,k]=t.dataset.mv.split(',').map(Number);const d=st.days[i];if(j+k>=0&&j+k<d.length){[d[j],d[j+k]]=[d[j+k],d[j]];save();plan()}}
+else if(t.dataset.rm){const[i,j]=t.dataset.rm.split(',').map(Number);st.days[i].splice(j,1);save();plan()}
+else if(t.id==='addDay'){st.days.push([]);save();plan()}
+else if(t.id==='clearPlan'){st.days=[[],[],[]];save();plan();toast('已清空')}
+else if(t.id==='copyPlan'){const txt=st.days.map((d,i)=>`第 ${i+1} 天：`+(d.map(id=>byId[id].name+'（'+byId[id].time+'）').join(' → ')||'自由活動')).join('\n');navigator.clipboard.writeText(txt).then(()=>toast('行程已複製'),()=>toast('無法複製，請手動選取'))}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.add!==undefined&&t.value){st.days[+t.dataset.add].push(t.value);save();plan()}else if(t.dataset.ck){st.done[t.dataset.ck]=t.checked;save()}});
+$('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();const hit=S.find(match);if(hit&&q)sel=hit.id;render()});
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
