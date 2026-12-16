@@ -4,6 +4,7 @@ export const HUB_CONFIG = Object.freeze({
   hubStorageKey: 'jhsee-hub-v1',
   juniorHighNotesUrl: '', // Populated in Task 6 after Vercel private deploy; when empty, card shows "即將上線（需家庭通行碼）" gracefully
   sites: Object.freeze({
+    studyNotes: '/JHSEE-Study-Planner/assets/study-notes/',
     allSubjects: '/JHSEE-All-Subjects/',
     english: '/JHSEE-English-Adventure/',
     englishDownloads: '/JHSEE-English-Adventure/downloads/',
