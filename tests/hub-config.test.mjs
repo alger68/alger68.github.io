@@ -13,7 +13,7 @@ test('test_hub_config_exports_frozen_expected_contract', () => {
   assert.equal(Object.isFrozen(HUB_CONFIG.sites), true);
   assert.equal(HUB_CONFIG.examDateISO, '2027-05-15T08:20:00+08:00');
   assert.equal(HUB_CONFIG.hubStorageKey, 'jhsee-hub-v1');
-  assert.equal(typeof HUB_CONFIG.juniorHighNotesUrl, 'string');
+  assert.equal(HUB_CONFIG.juniorHighNotesUrl, 'https://junior-high-study-notes.vercel.app');
   assert.equal(HUB_CONFIG.sites.studyNotes, '/JHSEE-Study-Planner/assets/study-notes/');
   assert.equal(HUB_CONFIG.sites.allSubjects, '/JHSEE-All-Subjects/');
   assert.equal(HUB_CONFIG.sites.english, '/JHSEE-English-Adventure/');
