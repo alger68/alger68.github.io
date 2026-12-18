@@ -6,7 +6,7 @@
   <title>會考基地｜116 國中課程與會考總基地</title>
   <meta name="description" content="116 國中教育會考總基地：給小孩每天照步驟學，也讓大人一眼看懂跨站進度、一鍵備份還原與陪讀重點。" />
   <meta property="og:title" content="🎯 會考基地｜116 國中課程與會考總基地" />
-  <meta property="og:description" content="會考倒數・今日三步驟・四大核心學習入口・大人陪看總覽與全站進度備份" />
+  <meta property="og:description" content="會考倒數・今日三步驟・116 會考衝刺與學校段考打底雙軌入口・大人陪看總覽與全站進度備份" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#1d3557" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,21 +19,17 @@
 <header class="hero">
   <div class="hero-inner">
     <div class="hero-top">
-      <span class="tag">🎯 116 國中教育會考・國中課程與會考總基地</span>
+      <span class="tag">🎯 116 國中教育會考總基地</span>
       <button id="theme-toggle" class="theme-btn" type="button" aria-label="切換深色或淺色模式">🌙 深色</button>
     </div>
 
     <h1>會考<span>基地</span></h1>
     <p class="sub">給小孩每天照步驟學，也讓大人一眼看懂進度與陪讀重點。</p>
 
-    <div class="count" id="countdown" aria-live="polite">
-      <div><b id="cd-d">--</b><small>天</small></div>
-      <div><b id="cd-h">--</b><small>時</small></div>
-      <div><b id="cd-m">--</b><small>分</small></div>
-      <div><b id="cd-s">--</b><small>秒</small></div>
+    <div class="countdown-bar" id="countdown" aria-live="polite">
+      116 會考 2027/5/15（六）・還剩 <b>--</b> 天・約 <b>--</b> 週
     </div>
-    <p class="note" id="exam-label">預定 2027/5/15（六）–5/16（日），實際日期以心測中心公告的簡章為準。</p>
-    <div class="milestone" id="milestone"></div>
+    <p class="note" id="exam-label">預定 2027/5/15（六）–5/16（日），以心測中心簡章為準</p>
 
     <div class="mode-bar" role="tablist" aria-label="檢視模式切換">
       <button
@@ -62,10 +58,29 @@
 <main class="wrap">
   <!-- KID VIEW -->
   <section id="view-kid" class="panel" role="tabpanel" aria-labelledby="tab-kid">
-    <h2><span class="num">1</span>今天的三步驟</h2>
+    <div class="study-mode-bar" role="group" aria-label="學習模式切換">
+      <button
+        id="study-mode-normal"
+        class="study-mode-btn is-active"
+        type="button"
+        aria-pressed="true"
+        data-study-mode="normal"
+      >🎯 平時・會考衝刺</button>
+      <button
+        id="study-mode-examweek"
+        class="study-mode-btn"
+        type="button"
+        aria-pressed="false"
+        data-study-mode="examweek"
+      >🏫 段考週・學校打底</button>
+    </div>
+
+    <h2 class="today-heading"><span class="num">1</span>今天的三步驟（共 55 分鐘）</h2>
     <div class="today" id="today">
       <div class="step" data-k="en">
-        <button class="check" type="button" aria-label="完成英文每日一課" aria-pressed="false">✓</button>
+        <button class="check" type="button" aria-label="完成英文每日一課" aria-pressed="false">
+          <span class="check-box" aria-hidden="true">✓</span>
+        </button>
         <div class="txt">
           <b>英文每日一課</b>
           <small>一篇短文＋單字片語，約 20 分鐘</small>
@@ -73,7 +88,9 @@
         <a class="go" href="/JHSEE-English-Adventure/">開始</a>
       </div>
       <div class="step" data-k="all">
-        <button class="check" type="button" aria-label="完成全科今日任務" aria-pressed="false">✓</button>
+        <button class="check" type="button" aria-label="完成全科今日任務" aria-pressed="false">
+          <span class="check-box" aria-hidden="true">✓</span>
+        </button>
         <div class="txt">
           <b>全科今日任務</b>
           <small>五科闖關或錯題復仇，約 30 分鐘</small>
@@ -81,7 +98,9 @@
         <a class="go" href="/JHSEE-All-Subjects/">開始</a>
       </div>
       <div class="step" data-k="plan">
-        <button class="check" type="button" aria-label="完成讀書計畫打卡" aria-pressed="false">✓</button>
+        <button class="check" type="button" aria-label="完成讀書計畫打卡" aria-pressed="false">
+          <span class="check-box" aria-hidden="true">✓</span>
+        </button>
         <div class="txt">
           <b>讀書計畫打卡</b>
           <small>看弱點、排明天，約 5 分鐘</small>
@@ -94,96 +113,109 @@
       </div>
     </div>
 
-    <h2><span class="num">2</span>核心學習入口</h2>
-    <div class="site-grid">
-      <div class="site-group">
-        <a class="site" style="--c: var(--gold)" href="/JHSEE-Study-Planner/assets/study-notes/">
-          <span class="open" aria-hidden="true">→</span>
-          <div class="head">
-            <span class="ico" aria-hidden="true">🏫</span>
-            <div>
-              <h3>永和國中・知識小站</h3>
-              <span class="kind">國中五科＋全科重點庫・115 學年度版本</span>
+    <div class="tracks-wrap" id="tracks-wrap" data-study-mode="normal">
+      <!-- Track A: 116 會考衝刺 -->
+      <section class="track-section" id="track-jhsee" aria-labelledby="heading-track-jhsee">
+        <h2 id="heading-track-jhsee" class="track-heading"><span class="track-badge" aria-hidden="true">🎯</span>116 會考衝刺</h2>
+        <div class="site-grid">
+          <div class="site-group site-wide">
+            <div class="site site-has-footer" style="--c: var(--blue)">
+              <a class="site-main-link" href="/JHSEE-English-Adventure/">
+                <span class="open" aria-hidden="true">→</span>
+                <div class="head">
+                  <span class="ico" aria-hidden="true">📘</span>
+                  <div>
+                    <h3>會考英文每日冒險</h3>
+                    <span class="kind">英文・250 天課程</span>
+                  </div>
+                </div>
+                <p>250 篇原創短文、1,600 多道閱讀題、單字和片語，一天一課；可以朗讀，也能下載題本列印。</p>
+                <div class="chips">
+                  <span class="chip">每日一課</span>
+                  <span class="chip">36 個 Boss</span>
+                  <span class="chip">語音朗讀</span>
+                </div>
+              </a>
+              <div class="site-footer">
+                <a class="chip chip-action" href="/JHSEE-English-Adventure/downloads/">📥 英文教材與題本下載</a>
+              </div>
             </div>
           </div>
-          <p>對齊永和國中七～九年級各科出版社（國、英、數、自、社等），整理重點卡、易錯觀念與章節固定檢測。</p>
-          <div class="chips">
-            <span class="chip">永和國中版本</span>
-            <span class="chip">七～九年級</span>
-            <span class="chip">五科重點卡</span>
-            <span class="chip">章節檢測</span>
-          </div>
-        </a>
-      </div>
 
-      <div class="site-group" id="notes-card-slot">
-        <!-- Rendered by hub.js based on HUB_CONFIG.juniorHighNotesUrl -->
-      </div>
+          <div class="site-group">
+            <a class="site" style="--c: var(--red)" href="/JHSEE-All-Subjects/">
+              <span class="open" aria-hidden="true">→</span>
+              <div class="head">
+                <span class="ico" aria-hidden="true">⚔️</span>
+                <div>
+                  <h3>116 會考大冒險</h3>
+                  <span class="kind">全科闖關・模擬考</span>
+                </div>
+              </div>
+              <p>國英數自社五個世界，普通關＋Boss 戰，答題累積 EXP；限時模考、錯題間隔複習、能力分析都在這裡。</p>
+              <div class="chips">
+                <span class="chip">五科關卡</span>
+                <span class="chip">限時模考</span>
+                <span class="chip">115 官方試題</span>
+                <span class="chip">錯題復仇</span>
+              </div>
+            </a>
+          </div>
 
-      <div class="site-group">
-        <a class="site" style="--c: var(--red)" href="/JHSEE-All-Subjects/">
-          <span class="open" aria-hidden="true">→</span>
-          <div class="head">
-            <span class="ico" aria-hidden="true">⚔️</span>
-            <div>
-              <h3>116 會考大冒險</h3>
-              <span class="kind">全科闖關・模擬考</span>
-            </div>
+          <div class="site-group">
+            <a class="site" style="--c: var(--green)" href="/JHSEE-Study-Planner/">
+              <span class="open" aria-hidden="true">→</span>
+              <div class="head">
+                <span class="ico" aria-hidden="true">🗓️</span>
+                <div>
+                  <h3>會考讀書計畫</h3>
+                  <span class="kind">計畫・弱點・複習</span>
+                </div>
+              </div>
+              <p>輸入模考成績做診斷，排出每日任務；追蹤弱點、錯題複習時間，每週看趨勢，也有五科課程筆記。</p>
+              <div class="chips">
+                <span class="chip">模考診斷</span>
+                <span class="chip">每日任務</span>
+                <span class="chip">每週趨勢</span>
+                <span class="chip">課程筆記</span>
+              </div>
+            </a>
           </div>
-          <p>國英數自社五個世界，普通關＋Boss 戰，答題累積 EXP；限時模考、錯題間隔複習、能力分析都在這裡。</p>
-          <div class="chips">
-            <span class="chip">五科關卡</span>
-            <span class="chip">限時模考</span>
-            <span class="chip">115 官方試題</span>
-            <span class="chip">錯題復仇</span>
-          </div>
-        </a>
-      </div>
-
-      <div class="site-group">
-        <a class="site" style="--c: var(--blue)" href="/JHSEE-English-Adventure/">
-          <span class="open" aria-hidden="true">→</span>
-          <div class="head">
-            <span class="ico" aria-hidden="true">📘</span>
-            <div>
-              <h3>會考英文每日冒險</h3>
-              <span class="kind">英文・250 天課程</span>
-            </div>
-          </div>
-          <p>250 篇原創短文、1,600 多道閱讀題、單字和片語，一天一課；可以朗讀，也能下載題本列印。</p>
-          <div class="chips">
-            <span class="chip">每日一課</span>
-            <span class="chip">36 個 Boss</span>
-            <span class="chip">語音朗讀</span>
-          </div>
-        </a>
-        <div class="sub-actions">
-          <a class="chip" href="/JHSEE-English-Adventure/downloads/">📥 英文教材與題本下載</a>
         </div>
-      </div>
+      </section>
 
-      <div class="site-group">
-        <a class="site" style="--c: var(--green)" href="/JHSEE-Study-Planner/">
-          <span class="open" aria-hidden="true">→</span>
-          <div class="head">
-            <span class="ico" aria-hidden="true">🗓️</span>
-            <div>
-              <h3>會考讀書計畫</h3>
-              <span class="kind">計畫・弱點・複習</span>
-            </div>
+      <!-- Track B: 學校段考打底 -->
+      <section class="track-section" id="track-school" aria-labelledby="heading-track-school">
+        <h2 id="heading-track-school" class="track-heading"><span class="track-badge" aria-hidden="true">🏫</span>學校段考打底</h2>
+        <div class="site-grid">
+          <div class="site-group">
+            <a class="site" style="--c: var(--gold)" href="/JHSEE-Study-Planner/assets/study-notes/">
+              <span class="open" aria-hidden="true">→</span>
+              <div class="head">
+                <span class="ico" aria-hidden="true">🏫</span>
+                <div>
+                  <h3>永和國中・知識小站</h3>
+                  <span class="kind">國中五科＋全科重點庫・115 學年度版本</span>
+                </div>
+              </div>
+              <p>對齊永和國中七～九年級各科出版社（國、英、數、自、社等），整理重點卡、易錯觀念與章節固定檢測。</p>
+              <div class="chips">
+                <span class="chip">永和國中版本</span>
+                <span class="chip">七～九年級</span>
+                <span class="chip">五科重點卡</span>
+                <span class="chip">章節檢測</span>
+              </div>
+            </a>
           </div>
-          <p>輸入模考成績做診斷，排出每日任務；追蹤弱點、錯題複習時間，每週看趨勢，也有五科課程筆記。</p>
-          <div class="chips">
-            <span class="chip">模考診斷</span>
-            <span class="chip">每日任務</span>
-            <span class="chip">每週趨勢</span>
-            <span class="chip">課程筆記</span>
+
+          <div class="site-group" id="notes-card-slot">
+            <!-- Rendered by hub.js based on HUB_CONFIG.juniorHighNotesUrl -->
           </div>
-        </a>
-      </div>
+        </div>
+      </section>
     </div>
 
-    <h2><span class="num">3</span>更多規劃與工具</h2>
+    <h2><span class="track-badge" aria-hidden="true">🧰</span>更多規劃與工具</h2>
     <details class="fold">
       <summary>🗺️ 半年路線圖（4 階段複習節奏）</summary>
       <div class="fold-body">
@@ -231,24 +263,11 @@
     <h2><span class="num">1</span>跨站進度總覽</h2>
     <div id="parent-empty" class="empty-state" hidden>
       <b>目前尚無可讀取的學習進度</b>
-      <p>此瀏覽器尚無紀錄，可點下方匯入小孩裝置匯出的學習備份檔。</p>
+      <p>此瀏覽器尚無同網域 4 站紀錄，可點下方「匯入還原 (.json)」載入小孩裝置的備份檔（階硯筆記在 Vercel 獨立存放，不含於此處）。</p>
     </div>
     <div id="parent-summary-grid" class="summary-grid" aria-live="polite"></div>
 
-    <h2><span class="num">2</span>全站進度一鍵備份／還原</h2>
-    <div class="backup-panel">
-      <p class="backup-desc">
-        會考總基地與三個學習網站的進度皆儲存在本機瀏覽器。換手機、換電腦，或想在大人裝置檢視小孩進度時，可先在原裝置匯出備份檔，再於此處匯入還原。
-      </p>
-      <div class="backup-actions">
-        <button id="btn-export-backup" class="action-btn" type="button">📥 匯出全站學習備份 (.json)</button>
-        <button id="btn-import-backup" class="action-btn secondary" type="button">📤 匯入學習備份 (.json)</button>
-      </div>
-      <input id="input-import-backup" class="sr-only" type="file" accept=".json,application/json" />
-      <div id="backup-toast" class="toast" role="status" aria-live="polite" hidden></div>
-    </div>
-
-    <h2><span class="num">3</span>親子陪讀每週三件事</h2>
+    <h2><span class="num">2</span>親子陪讀每週三件事</h2>
     <ol class="parent-guide">
       <li>
         <b>看讀書計畫弱點</b>
@@ -260,9 +279,22 @@
       </li>
       <li>
         <b>一起訂下週目標</b>
-        <span>約好下週每天三步驟的固定時段，順手點上方「匯出全站學習備份」留存一份進度檔案。</span>
+        <span>每天三步驟約 55 分鐘做完就收；時間緊的日子只做第 1 步英文 20 分鐘也算有進度。約好固定時段，順手點下方「匯出備份 (.json)」留存一份進度檔案。</span>
       </li>
     </ol>
+
+    <h2><span class="num">3</span>全站進度一鍵備份／還原</h2>
+    <div class="backup-panel">
+      <p class="backup-desc">
+        5 站裡，4 站在這個網站同網域：英文每日冒險、會考大冒險、讀書計畫、永和國中知識小站（jh-study-notes.progress.v1），進度存在這台裝置瀏覽器、大人總覽看得到、全站 JSON 備份含得進去。只有階硯筆記在 Vercel 獨立存放（家庭通行碼），進度不在這裡彙總、備份也不含階硯。
+      </p>
+      <div class="backup-actions">
+        <button id="btn-export-backup" class="action-btn" type="button">📥 匯出備份 (.json)</button>
+        <button id="btn-import-backup" class="action-btn secondary" type="button">📤 匯入還原 (.json)</button>
+      </div>
+      <input id="input-import-backup" class="sr-only" type="file" accept=".json,application/json" />
+      <div id="backup-toast" class="toast" role="status" aria-live="polite" hidden></div>
+    </div>
   </section>
 
   <footer>

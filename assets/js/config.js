@@ -1,7 +1,8 @@
 export const HUB_CONFIG = Object.freeze({
   examDateISO: '2027-05-15T08:20:00+08:00',
-  examLabel: '預定 2027/5/15（六）–5/16（日），實際日期以心測中心公告的簡章為準。',
+  examLabel: '預定 2027/5/15（六）–5/16（日），以心測中心簡章為準',
   hubStorageKey: 'jhsee-hub-v1',
+  studyModeStorageKey: 'jhsee-hub-mode-v1',
   juniorHighNotesUrl: 'https://junior-high-study-notes.vercel.app',
   sites: Object.freeze({
     studyNotes: '/JHSEE-Study-Planner/assets/study-notes/',

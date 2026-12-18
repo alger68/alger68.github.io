@@ -34,6 +34,89 @@ export function formatBackupDateLabel(exportedAt) {
   return `${y}/${m}/${d} ${hh}:${mm}（台灣時間）`;
 }
 
+export function computeExamCountdown(examDateISO, now = new Date()) {
+  const todayDay = twDateString(now);
+  const examDay = twDateString(new Date(examDateISO));
+  const daysLeft = Math.max(
+    0,
+    Math.round((Date.parse(`${examDay}T00:00:00Z`) - Date.parse(`${todayDay}T00:00:00Z`)) / DAY_MS)
+  );
+  const weeksLeft = Math.ceil(daysLeft / 7);
+  return {
+    daysLeft,
+    weeksLeft,
+    isExamDayOrPast: daysLeft <= 0
+  };
+}
+
+export function normalizeStudyMode(raw) {
+  return raw === 'examweek' ? 'examweek' : 'normal';
+}
+
+export function getTodayStepsForMode(mode, config = HUB_CONFIG) {
+  const normalized = normalizeStudyMode(mode);
+  const sites = (config && config.sites) || HUB_CONFIG.sites;
+  const notesUrl = (config && typeof config.juniorHighNotesUrl === 'string' && config.juniorHighNotesUrl.trim())
+    ? config.juniorHighNotesUrl.trim()
+    : HUB_CONFIG.juniorHighNotesUrl;
+
+  if (normalized === 'examweek') {
+    return [
+      {
+        key: 'en',
+        title: '階硯筆記複習（段考範圍）',
+        sub: '國七～九單元筆記與均一影片（需通行碼），約 20 分鐘',
+        href: notesUrl,
+        cta: '前往 ↗',
+        external: true
+      },
+      {
+        key: 'all',
+        title: '知識小站章節檢測',
+        sub: '永和國中版本重點卡＋章節測驗，約 30 分鐘',
+        href: sites.studyNotes || '/JHSEE-Study-Planner/assets/study-notes/',
+        cta: '開始',
+        external: false
+      },
+      {
+        key: 'plan',
+        title: '錯題重看＋打卡',
+        sub: '看弱點、整理明天段考複習，約 5 分鐘',
+        href: sites.planner || '/JHSEE-Study-Planner/',
+        cta: '開始',
+        external: false
+      }
+    ];
+  }
+
+  return [
+    {
+      key: 'en',
+      title: '英文每日一課',
+      sub: '一篇短文＋單字片語，約 20 分鐘',
+      href: sites.english || '/JHSEE-English-Adventure/',
+      cta: '開始',
+      external: false
+    },
+    {
+      key: 'all',
+      title: '全科今日任務',
+      sub: '五科闖關或錯題復仇，約 30 分鐘',
+      href: sites.allSubjects || '/JHSEE-All-Subjects/',
+      cta: '開始',
+      external: false
+    },
+    {
+      key: 'plan',
+      title: '讀書計畫打卡',
+      sub: '看弱點、排明天，約 5 分鐘',
+      href: sites.planner || '/JHSEE-Study-Planner/',
+      cta: '開始',
+      external: false
+    }
+  ];
+}
+
 function createEl(tag, className, text) {
   const el = document.createElement(tag);
   if (className) el.className = className;
@@ -72,59 +155,33 @@ function initThemeToggle() {
 }
 
 function initCountdown() {
-  const examDate = new Date(HUB_CONFIG.examDateISO);
   const labelEl = document.getElementById('exam-label');
   if (labelEl) labelEl.textContent = HUB_CONFIG.examLabel;
 
   const cdContainer = document.getElementById('countdown');
-  const dEl = document.getElementById('cd-d');
-  const hEl = document.getElementById('cd-h');
-  const mEl = document.getElementById('cd-m');
-  const sEl = document.getElementById('cd-s');
-  const milestoneEl = document.getElementById('milestone');
+  if (!cdContainer) return;
 
-  function updateMilestone(ms) {
-    if (!milestoneEl) return;
-    const days = Math.ceil(ms / DAY_MS);
-    if (days <= 0) {
-      milestoneEl.hidden = true;
+  function renderCountdown() {
+    const { daysLeft, weeksLeft, isExamDayOrPast } = computeExamCountdown(
+      HUB_CONFIG.examDateISO,
+      new Date()
+    );
+    cdContainer.textContent = '';
+    if (isExamDayOrPast) {
+      cdContainer.append(createEl('span', 'countdown-examday', '加油！今天就是會考 💪'));
       return;
     }
-    milestoneEl.hidden = false;
-    milestoneEl.textContent = '';
-    const weeks = Math.floor(days / 7);
-    const remDays = days % 7;
-    milestoneEl.append(
-      '還有 ',
-      createEl('b', '', `${weeks} 週又 ${remDays} 天`),
-      '，大約 ',
-      createEl('b', '', String(days)),
-      ' 次「今天的三步驟」。'
+    cdContainer.append(
+      '116 會考 2027/5/15（六）・還剩 ',
+      createEl('b', '', String(daysLeft)),
+      ' 天・約 ',
+      createEl('b', '', String(weeksLeft)),
+      ' 週'
     );
   }
 
-  function tick() {
-    const ms = examDate.getTime() - Date.now();
-    if (ms <= 0) {
-      if (cdContainer) {
-        cdContainer.textContent = '';
-        const box = createEl('div', 'exam-day-banner');
-        box.append(createEl('b', '', '加油！今天就是會考 💪'));
-        cdContainer.append(box);
-      }
-      updateMilestone(0);
-      return;
-    }
-    const totalSec = Math.floor(ms / 1000);
-    if (dEl) dEl.textContent = String(Math.floor(totalSec / 86400));
-    if (hEl) hEl.textContent = pad2(Math.floor((totalSec % 86400) / 3600));
-    if (mEl) mEl.textContent = pad2(Math.floor((totalSec % 3600) / 60));
-    if (sEl) sEl.textContent = pad2(totalSec % 60);
-    updateMilestone(ms);
-    window.setTimeout(tick, 1000);
-  }
-
-  tick();
+  renderCountdown();
+  window.setInterval(renderCountdown, 60000);
 }
 
 function initPhases(today) {
@@ -151,7 +208,7 @@ function renderJuniorHighNotesCard() {
   const hasUrl = url.length > 0;
 
   const card = document.createElement(hasUrl ? 'a' : 'div');
-  card.className = hasUrl ? 'site' : 'site is-pending';
+  card.className = hasUrl ? 'site is-external' : 'site is-pending';
   card.style.setProperty('--c', 'var(--purple)');
   if (hasUrl) {
     card.href = url;
@@ -162,9 +219,12 @@ function renderJuniorHighNotesCard() {
   }
 
   if (hasUrl) {
+    const openGroup = createEl('span', 'open-group');
+    openGroup.append(createEl('span', 'external-pill', '外部站'));
     const arrow = createEl('span', 'open', '↗');
     arrow.setAttribute('aria-hidden', 'true');
-    card.append(arrow);
+    openGroup.append(arrow);
+    card.append(openGroup);
   } else {
     card.append(createEl('span', 'status-pill', '私人部署接入中'));
   }
@@ -186,7 +246,9 @@ function renderJuniorHighNotesCard() {
   );
 
   const chips = createEl('div', 'chips');
-  if (!hasUrl) {
+  if (hasUrl) {
+    chips.append(createEl('span', 'chip chip-badge', '需通行碼'));
+  } else {
     chips.append(createEl('span', 'chip chip-badge', '即將上線（需家庭通行碼）'));
   }
   chips.append(
@@ -567,12 +629,83 @@ function initModeTabs(onEnterParent) {
   }
 }
 
+function readStudyMode() {
+  try {
+    return normalizeStudyMode(window.localStorage.getItem(HUB_CONFIG.studyModeStorageKey));
+  } catch {
+    return 'normal';
+  }
+}
+
+function writeStudyMode(mode) {
+  try {
+    window.localStorage.setItem(HUB_CONFIG.studyModeStorageKey, normalizeStudyMode(mode));
+  } catch {
+    // Ignore storage quota / privacy mode write errors gracefully
+  }
+}
+
+function applyStudyMode(mode) {
+  const normalized = normalizeStudyMode(mode);
+
+  document.querySelectorAll('.study-mode-btn').forEach(btn => {
+    const isActive = btn.dataset.studyMode === normalized;
+    btn.classList.toggle('is-active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
+  });
+
+  const tracksWrap = document.getElementById('tracks-wrap');
+  if (tracksWrap) {
+    tracksWrap.setAttribute('data-study-mode', normalized);
+  }
+
+  const steps = getTodayStepsForMode(normalized, HUB_CONFIG);
+  steps.forEach(step => {
+    const row = document.querySelector(`#today .step[data-k="${step.key}"]`);
+    if (!row) return;
+    const titleEl = row.querySelector('.txt b');
+    const subEl = row.querySelector('.txt small');
+    const checkBtn = row.querySelector('.check');
+    const goLink = row.querySelector('.go');
+
+    if (titleEl) titleEl.textContent = step.title;
+    if (subEl) subEl.textContent = step.sub;
+    if (checkBtn) checkBtn.setAttribute('aria-label', `完成${step.title}`);
+    if (goLink) {
+      goLink.href = step.href;
+      goLink.textContent = step.cta;
+      if (step.external) {
+        goLink.target = '_blank';
+        goLink.rel = 'noopener noreferrer';
+      } else {
+        goLink.removeAttribute('target');
+        goLink.removeAttribute('rel');
+      }
+    }
+  });
+}
+
+function initStudyModeToggle() {
+  const buttons = Array.from(document.querySelectorAll('.study-mode-btn'));
+  const initialMode = readStudyMode();
+  applyStudyMode(initialMode);
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const nextMode = normalizeStudyMode(btn.dataset.studyMode);
+      writeStudyMode(nextMode);
+      applyStudyMode(nextMode);
+    });
+  });
+}
+
 function bootstrap() {
   const today = twDateString(new Date());
   initThemeToggle();
   initCountdown();
   initPhases(today);
   renderJuniorHighNotesCard();
+  initStudyModeToggle();
 
   let hubData = readHubData();
   const refreshAllViews = () => {
@@ -601,7 +734,7 @@ function bootstrap() {
   const resetBtn = document.getElementById('reset-hub');
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
-      if (window.confirm('確定清除本頁所有打卡紀錄？（不影響三個學習網站的進度）')) {
+      if (window.confirm('確定清除本頁所有打卡紀錄？（不影響其他學習網站的進度）')) {
         hubData = {};
         writeHubData(hubData);
         refreshAllViews();
