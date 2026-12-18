@@ -24,6 +24,10 @@ import {
   loadPaperMistakes,
   savePaperMistakes
 } from './paper-mistakes.js';
+import {
+  loadWritingNonMcStore,
+  countWeeklySessions
+} from './writing-nonmc-core.js';
 
 const TW_OFFSET_MS = 8 * 3600000;
 const DAY_MS = 86400000;
@@ -1345,11 +1349,19 @@ function bootstrap() {
 
   let hubData = readHubData();
   const paperMistakesUI = initPaperMistakesUI();
+  const renderWritingNonMcBadge = () => {
+    const badgeEl = document.getElementById('writing-nonmc-weekly-badge');
+    if (!badgeEl) return;
+    const store = loadWritingNonMcStore(window.localStorage);
+    const weeklyCount = countWeeklySessions(store, new Date());
+    badgeEl.textContent = `本週已練 ${weeklyCount} 次`;
+  };
   const refreshAllViews = () => {
     hubData = readHubData();
     renderKidCheckin(hubData, twDateString(new Date()));
     renderParentSummary();
     paperMistakesUI.refresh();
+    renderWritingNonMcBadge();
   };
 
   document.querySelectorAll('#today .step .check').forEach(btn => {

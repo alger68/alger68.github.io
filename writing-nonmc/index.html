@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>國文寫作與數學非選｜116 會考基地</title>
+  <meta name="description" content="116 會考國文寫作 45 分鐘計時、審題四步驟、六級分雙欄檢核，與數學非選三段提示階梯、均一影片、一鍵記錯題與 A4 考題／詳解雙卷列印。" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#1d3557" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="jhsee-hub-bar" aria-label="會考總基地導覽">
+  <div class="hub-bar-inner">
+    <a class="hub-bar-link is-home" href="/">← 會考總基地</a>
+    <a class="hub-bar-link" href="/JHSEE-All-Subjects/">會考大冒險</a>
+    <a class="hub-bar-link" href="/JHSEE-English-Adventure/">英文每日冒險</a>
+    <a class="hub-bar-link" href="/JHSEE-Study-Planner/">讀書計畫</a>
+    <a class="hub-bar-link is-current" href="/writing-nonmc/" aria-current="page">寫作與數學非選</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-top">
+      <span class="tag">✍️ 116 會考非選專區</span>
+      <button id="lab-theme-toggle" class="theme-btn" type="button" aria-label="切換深色或淺色模式">🌙 深色</button>
+    </div>
+
+    <h1>國文寫作 <span>×</span> 數學非選</h1>
+    <p class="sub">45 分鐘實戰計時、六級分親子雙欄檢核、數學三段提示階梯與 A4 考題／詳解雙卷列印。</p>
+
+    <div class="hero-stats">
+      <span id="hero-countdown" class="hero-stat-pill" aria-live="polite">116 會考倒數載入中…</span>
+      <span id="hero-weekly-count" class="hero-stat-pill is-gold" aria-live="polite">本週已練 0 次</span>
+    </div>
+
+    <div class="lab-tabs" role="tablist" aria-label="練習主題切換">
+      <button
+        id="tab-writing"
+        class="lab-tab"
+        type="button"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-writing"
+        data-tab="writing"
+      >✍️ 國文寫作測驗</button>
+      <button
+        id="tab-math"
+        class="lab-tab"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-math"
+        tabindex="-1"
+        data-tab="math"
+      >📐 數學非選題</button>
+      <button
+        id="tab-review"
+        class="lab-tab"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-review"
+        tabindex="-1"
+        data-tab="review"
+      >🔄 不懂反覆練 <span id="review-count-badge" class="tab-badge">0</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Dual A4 Print Bar (available on Writing & Math tabs) -->
+  <section id="print-bar" class="print-bar" aria-label="A4 雙卷列印工具">
+    <div class="print-bar-top">
+      <div class="print-bar-title">
+        <strong>🖨️ A4 雙卷列印</strong>
+        <span>考題卷不含任何提示與答案，詳解卷附完整步驟與親子討論題</span>
+      </div>
+      <label class="print-scope-label">
+        <span class="sr-only">列印範圍</span>
+        <select id="print-scope-select" aria-label="選擇列印範圍">
+          <option value="current_tab" selected>本分頁全部 6 題</option>
+          <option value="current_item">目前這 1 題</option>
+          <option value="both_all">寫作＋數學非選全套（12 題）</option>
+        </select>
+      </label>
+    </div>
+    <div class="print-bar-actions">
+      <button id="btn-print-exam" class="btn btn-gold" type="button">📄 列印考題練習卷（給小孩寫）</button>
+      <button id="btn-print-answer" class="btn btn-secondary" type="button">✅ 列印詳解與評分卷（給大人對）</button>
+    </div>
+  </section>
+
+  <!-- Live Toast -->
+  <div id="lab-toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- TAB 1: 國文寫作測驗 -->
+  <section id="panel-writing" class="panel" role="tabpanel" aria-labelledby="tab-writing">
+    <!-- 45-Minute Writing Timer Card -->
+    <section class="card timer-card" aria-labelledby="heading-timer">
+      <div class="card-head">
+        <h2 id="heading-timer" class="card-title">⏱️ 45 分鐘寫作實戰計時器</h2>
+        <span id="timer-phase-badge" class="phase-badge tone-info">審題與列綱</span>
+      </div>
+
+      <div class="timer-main">
+        <div id="timer-display" class="timer-display" aria-live="off">45:00</div>
+        <p id="timer-phase-advice" class="timer-advice">先圈關鍵詞、定一句立意、列出開頭與兩個事例。</p>
+      </div>
+
+      <div class="timer-stage-wrap" aria-label="寫作時間分配進度">
+        <div class="timer-progress-track">
+          <div id="timer-progress-fill" class="timer-progress-fill tone-info" style="width: 0%"></div>
+        </div>
+        <div class="timer-stages">
+          <span class="stage-chip is-active" data-stage="outline">0–5 審題列綱</span>
+          <span class="stage-chip" data-stage="draft">5–35 專心寫作</span>
+          <span class="stage-chip" data-stage="ending">35–40 收尾回扣</span>
+          <span class="stage-chip" data-stage="review">40–45 檢查錯字標點</span>
+        </div>
+      </div>
+
+      <div class="timer-actions">
+        <button id="btn-timer-start" class="btn btn-primary" type="button">▶ 開始</button>
+        <button id="btn-timer-pause" class="btn btn-secondary" type="button" disabled>⏸ 暫停</button>
+        <button id="btn-timer-reset" class="btn btn-secondary" type="button">↺ 重設</button>
+        <button id="btn-writing-log" class="btn btn-ok" type="button">✅ 紀錄這次練習</button>
+      </div>
+    </section>
+
+    <!-- 審題四步驟 -->
+    <section class="section-block" aria-labelledby="heading-four-steps">
+      <h2 id="heading-four-steps" class="section-heading">🧭 審題四步驟（前 5 分鐘先做這四件事）</h2>
+      <div id="writing-four-steps" class="four-steps-grid"></div>
+    </section>
+
+    <!-- 精選 6 題會考情境題庫 -->
+    <section class="section-block" aria-labelledby="heading-writing-bank">
+      <h2 id="heading-writing-bank" class="section-heading">📝 精選 6 題會考情境題庫</h2>
+      <div id="writing-prompt-list" class="selector-grid" role="group" aria-label="選擇國文寫作題目"></div>
+      <article id="writing-prompt-detail" class="card detail-card" aria-live="polite"></article>
+    </section>
+
+    <!-- 六級分檢核表（小孩自評 + 大人陪改雙欄） -->
+    <section class="section-block" aria-labelledby="heading-rubric">
+      <div class="section-heading-row">
+        <h2 id="heading-rubric" class="section-heading">📋 六級分檢核表（小孩自評 ＋ 大人陪改）</h2>
+        <button id="btn-rubric-reset" class="btn btn-ghost" type="button">↺ 清除勾選</button>
+      </div>
+
+      <div id="rubric-result-banner" class="rubric-banner" aria-live="polite"></div>
+
+      <div class="card rubric-card">
+        <div class="rubric-table-head" aria-hidden="true">
+          <span>檢核項目（共 12 項）</span>
+          <span class="rubric-col-head">小孩自評</span>
+          <span class="rubric-col-head">大人陪改</span>
+        </div>
+        <div id="rubric-table-body" class="rubric-groups"></div>
+      </div>
+    </section>
+  </section>
+
+  <!-- TAB 2: 數學非選題 -->
+  <section id="panel-math" class="panel" role="tabpanel" aria-labelledby="tab-math" hidden>
+    <!-- 步驟分 4 大檢核 -->
+    <section class="section-block" aria-labelledby="heading-math-steps">
+      <h2 id="heading-math-steps" class="section-heading">📐 數學非選步驟分 4 大檢核</h2>
+      <div id="math-step-checks" class="four-steps-grid"></div>
+    </section>
+
+    <!-- 常見 6 大扣分陷阱對照 -->
+    <details class="fold" id="math-traps-fold">
+      <summary>⚠️ 常見 6 大扣分陷阱對照（考前必看）</summary>
+      <div id="math-traps-list" class="fold-body traps-grid"></div>
+    </details>
+
+    <!-- 精選 6 題會考高頻非選題庫 -->
+    <section class="section-block" aria-labelledby="heading-math-bank">
+      <h2 id="heading-math-bank" class="section-heading">🧮 精選 6 題會考高頻非選題庫</h2>
+      <div id="math-problem-list" class="selector-grid" role="group" aria-label="選擇數學非選題目"></div>
+      <article id="math-problem-detail" class="card detail-card" aria-live="polite"></article>
+    </section>
+  </section>
+
+  <!-- TAB 3: 不懂反覆練 -->
+  <section id="panel-review" class="panel" role="tabpanel" aria-labelledby="tab-review" hidden>
+    <section class="section-block" aria-labelledby="heading-review-list">
+      <div class="section-heading-row">
+        <h2 id="heading-review-list" class="section-heading">🔄 不懂反覆練（待重練清單）</h2>
+        <span id="mastery-summary-pill" class="summary-pill">已掌握 0 / 12 題</span>
+      </div>
+      <div id="review-learning-list" class="review-list" aria-live="polite"></div>
+    </section>
+
+    <section class="section-block" aria-labelledby="heading-recent-sessions">
+      <h2 id="heading-recent-sessions" class="section-heading">📅 最近練習紀錄（最新 10 筆）</h2>
+      <div id="recent-sessions-list" class="sessions-list" aria-live="polite"></div>
+    </section>
+  </section>
+
+  <footer class="page-footer">
+    會考基地・國文寫作與數學非選實驗室（資料存放於本機瀏覽器，並自動納入首頁全站 JSON 備份）
+  </footer>
+</main>
+
+<!-- Dual A4 Printable Sheets -->
+<section id="print-exam-sheet" class="print-sheet" aria-label="A4 考題練習卷"></section>
+<section id="print-answer-sheet" class="print-sheet" aria-label="A4 詳解與評分答案卷"></section>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

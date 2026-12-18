@@ -18,12 +18,13 @@ test('test_hub_config_exports_frozen_expected_contract', () => {
   assert.equal(HUB_CONFIG.examLabel, '預定 2027/5/15（六）–5/16（日），以心測中心簡章為準');
   assert.equal(HUB_CONFIG.hubStorageKey, 'jhsee-hub-v1');
   assert.equal(HUB_CONFIG.studyModeStorageKey, 'jhsee-hub-mode-v1');
-  assert.equal(HUB_CONFIG.juniorHighNotesUrl, 'https://junior-high-study-notes.vercel.app');
+  assert.equal(HUB_CONFIG.juniorHighNotesUrl, 'https://junior-high-study-notes.vercel.app/curriculum');
   assert.equal(HUB_CONFIG.sites.studyNotes, '/JHSEE-Study-Planner/assets/study-notes/');
   assert.equal(HUB_CONFIG.sites.allSubjects, '/JHSEE-All-Subjects/');
   assert.equal(HUB_CONFIG.sites.english, '/JHSEE-English-Adventure/');
   assert.equal(HUB_CONFIG.sites.englishDownloads, '/JHSEE-English-Adventure/downloads/');
   assert.equal(HUB_CONFIG.sites.planner, '/JHSEE-Study-Planner/');
+  assert.equal(HUB_CONFIG.sites.writingNonMc, '/writing-nonmc/');
   assert.equal(HUB_CONFIG.sites.tools, '/tools/');
 });
 
