@@ -37,25 +37,65 @@ test('test_tw_date_and_backup_filename_use_taiwan_timezone', () => {
 });
 
 test('test_computeExamCountdown_uses_taiwan_calendar_dates_and_handles_boundaries', () => {
-  // 2027-05-13T16:30:00Z is 2027-05-14 00:30 in Taiwan -> 1 day left
+  // 2026-12-18 -> 2027-05-15 = 148 days = 21 週 1 天 (regression check from MUSE review)
+  const day148 = computeExamCountdown(HUB_CONFIG.examDateISO, new Date('2026-12-18T10:00:00+08:00'));
+  assert.deepEqual(day148, {
+    daysLeft: 148,
+    weeks: 21,
+    remDays: 1,
+    weeksText: '21 週 1 天',
+    isExamDayOrPast: false
+  });
+
+  // 2027-05-13T16:30:00Z is 2027-05-14 00:30 in Taiwan -> 1 day left (< 1 week)
   const oneDayBefore = computeExamCountdown(HUB_CONFIG.examDateISO, new Date('2027-05-13T16:30:00Z'));
-  assert.deepEqual(oneDayBefore, { daysLeft: 1, weeksLeft: 1, isExamDayOrPast: false });
+  assert.deepEqual(oneDayBefore, {
+    daysLeft: 1,
+    weeks: 0,
+    remDays: 1,
+    weeksText: '',
+    isExamDayOrPast: false
+  });
 
-  // Exactly 7 days before -> 1 week
+  // Exactly 7 days before -> 1 週 (exact division, no remainder)
   const sevenDaysBefore = computeExamCountdown(HUB_CONFIG.examDateISO, new Date('2027-05-08T10:00:00+08:00'));
-  assert.deepEqual(sevenDaysBefore, { daysLeft: 7, weeksLeft: 1, isExamDayOrPast: false });
+  assert.deepEqual(sevenDaysBefore, {
+    daysLeft: 7,
+    weeks: 1,
+    remDays: 0,
+    weeksText: '1 週',
+    isExamDayOrPast: false
+  });
 
-  // 8 days before -> ceil(8/7) = 2 weeks
+  // 8 days before -> 1 週 1 天
   const eightDaysBefore = computeExamCountdown(HUB_CONFIG.examDateISO, new Date('2027-05-07T23:59:00+08:00'));
-  assert.deepEqual(eightDaysBefore, { daysLeft: 8, weeksLeft: 2, isExamDayOrPast: false });
+  assert.deepEqual(eightDaysBefore, {
+    daysLeft: 8,
+    weeks: 1,
+    remDays: 1,
+    weeksText: '1 週 1 天',
+    isExamDayOrPast: false
+  });
 
   // Exam day itself (even before 08:20) -> 0 days left, isExamDayOrPast = true
   const examDay = computeExamCountdown(HUB_CONFIG.examDateISO, new Date('2027-05-15T06:00:00+08:00'));
-  assert.deepEqual(examDay, { daysLeft: 0, weeksLeft: 0, isExamDayOrPast: true });
+  assert.deepEqual(examDay, {
+    daysLeft: 0,
+    weeks: 0,
+    remDays: 0,
+    weeksText: '',
+    isExamDayOrPast: true
+  });
 
   // After exam day -> clamped to 0
   const pastExam = computeExamCountdown(HUB_CONFIG.examDateISO, new Date('2027-05-20T12:00:00+08:00'));
-  assert.deepEqual(pastExam, { daysLeft: 0, weeksLeft: 0, isExamDayOrPast: true });
+  assert.deepEqual(pastExam, {
+    daysLeft: 0,
+    weeks: 0,
+    remDays: 0,
+    weeksText: '',
+    isExamDayOrPast: true
+  });
 });
 
 test('test_normalizeStudyMode_defaults_invalid_values_to_normal', () => {

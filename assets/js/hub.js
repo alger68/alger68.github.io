@@ -41,10 +41,16 @@ export function computeExamCountdown(examDateISO, now = new Date()) {
     0,
     Math.round((Date.parse(`${examDay}T00:00:00Z`) - Date.parse(`${todayDay}T00:00:00Z`)) / DAY_MS)
   );
-  const weeksLeft = Math.ceil(daysLeft / 7);
+  const weeks = Math.floor(daysLeft / 7);
+  const remDays = daysLeft % 7;
+  const weeksText = weeks > 0
+    ? (remDays > 0 ? `${weeks} 週 ${remDays} 天` : `${weeks} 週`)
+    : '';
   return {
     daysLeft,
-    weeksLeft,
+    weeks,
+    remDays,
+    weeksText,
     isExamDayOrPast: daysLeft <= 0
   };
 }
@@ -162,7 +168,7 @@ function initCountdown() {
   if (!cdContainer) return;
 
   function renderCountdown() {
-    const { daysLeft, weeksLeft, isExamDayOrPast } = computeExamCountdown(
+    const { daysLeft, weeksText, isExamDayOrPast } = computeExamCountdown(
       HUB_CONFIG.examDateISO,
       new Date()
     );
@@ -171,13 +177,21 @@ function initCountdown() {
       cdContainer.append(createEl('span', 'countdown-examday', '加油！今天就是會考 💪'));
       return;
     }
-    cdContainer.append(
-      '116 會考 2027/5/15（六）・還剩 ',
-      createEl('b', '', String(daysLeft)),
-      ' 天・約 ',
-      createEl('b', '', String(weeksLeft)),
-      ' 週'
-    );
+    if (weeksText) {
+      cdContainer.append(
+        '116 會考 2027/5/15（六）・還剩 ',
+        createEl('b', '', String(daysLeft)),
+        ' 天（',
+        createEl('b', '', weeksText),
+        '）'
+      );
+    } else {
+      cdContainer.append(
+        '116 會考 2027/5/15（六）・還剩 ',
+        createEl('b', '', String(daysLeft)),
+        ' 天'
+      );
+    }
   }
 
   renderCountdown();
