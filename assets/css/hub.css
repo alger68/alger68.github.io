@@ -16,6 +16,8 @@
   --error-ink: #8f1d2c;
   --ok-bg: #eaf5f3;
   --ok-ink: #175c54;
+  --input-border: #1b1f2a;
+  --overdue-border: #b82538;
   --shadow: 4px 4px 0 var(--line);
 }
 
@@ -33,6 +35,8 @@
     --error-ink: #ffb3be;
     --ok-bg: #163331;
     --ok-ink: #8fe3d8;
+    --input-border: #4b5568;
+    --overdue-border: #ff7b89;
     --shadow: 4px 4px 0 #000000;
   }
 }
@@ -50,6 +54,8 @@
   --error-ink: #ffb3be;
   --ok-bg: #163331;
   --ok-ink: #8fe3d8;
+  --input-border: #4b5568;
+  --overdue-border: #ff7b89;
   --shadow: 4px 4px 0 #000000;
 }
 
@@ -431,6 +437,55 @@ h2 .track-badge {
 }
 
 .go:hover {
+  filter: brightness(0.97);
+}
+
+.step-sub-actions {
+  margin-top: 4px;
+}
+
+.step-sub-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--input-border);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.step-sub-link:hover {
+  background: var(--soft);
+}
+
+.kid-overdue-hint {
+  margin-top: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--overdue-border);
+  background: var(--error-bg);
+  color: var(--error-ink);
+  font-size: 13.5px;
+  font-weight: 900;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kid-overdue-hint[hidden] {
+  display: none;
+}
+
+.kid-overdue-hint:hover {
   filter: brightness(0.97);
 }
 
@@ -911,6 +966,366 @@ a.chip:hover {
   font-weight: 700;
 }
 
+/* PAPER MISTAKES SECTION (PARENT VIEW) */
+.mistakes-panel {
+  background: var(--card);
+  border: 2.5px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+}
+
+.mistakes-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mistakes-summary-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.mistakes-summary-pill.has-overdue {
+  background: var(--error-bg);
+  color: var(--error-ink);
+  border-color: var(--overdue-border);
+}
+
+.mistake-toggle-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 14px;
+}
+
+.mistake-form-wrap[hidden] {
+  display: none;
+}
+
+.mistake-form {
+  background: var(--bg);
+  border: 2px solid var(--input-border);
+  border-radius: 14px;
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+}
+
+.mistake-form-title {
+  font-size: 15.5px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.form-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.form-field label {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.form-field .req {
+  color: var(--red);
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea,
+.filter-field select {
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 2px solid var(--input-border);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.form-field textarea {
+  resize: vertical;
+  min-height: 68px;
+}
+
+.form-field .is-invalid {
+  border-color: var(--overdue-border);
+  background: var(--error-bg);
+}
+
+.field-error {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--error-ink);
+  margin-top: 2px;
+}
+
+.field-error[hidden] {
+  display: none;
+}
+
+.form-optional-group {
+  border-top: 1.5px dashed var(--input-border);
+  padding-top: 12px;
+  display: grid;
+  gap: 10px;
+}
+
+.form-optional-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.mistake-form-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.mistakes-filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.filter-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.filter-field span {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: var(--muted);
+}
+
+.mistakes-print-bar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1.5px dashed var(--soft);
+}
+
+.print-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.print-empty-hint {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.print-empty-hint[hidden] {
+  display: none;
+}
+
+.mistakes-list {
+  display: grid;
+  gap: 12px;
+}
+
+.mistakes-empty {
+  background: var(--bg);
+  border: 2px dashed var(--input-border);
+  border-radius: 14px;
+  padding: 18px 14px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.mistake-card {
+  background: var(--bg);
+  border: 2px solid var(--input-border);
+  border-radius: 14px;
+  padding: 13px 14px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mistake-card.is-overdue {
+  background: var(--error-bg);
+  border: 2.5px solid var(--overdue-border);
+  border-left-width: 7px;
+}
+
+.mistake-card.is-overcome {
+  opacity: 0.82;
+}
+
+.mistake-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.mistake-subject-chip {
+  font-size: 12px;
+  font-weight: 900;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--gold);
+  color: #1b1f2a;
+}
+
+.mistake-status-badge {
+  font-size: 12px;
+  font-weight: 900;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1.5px solid var(--input-border);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.mistake-status-badge.is-overcome {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+.mistake-overdue-badge {
+  font-size: 12px;
+  font-weight: 900;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 2px solid var(--overdue-border);
+  background: var(--red);
+  color: #ffffff;
+}
+
+.mistake-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.mistake-card.is-overdue .mistake-meta {
+  color: var(--error-ink);
+}
+
+.mistake-body {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.mistake-type-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 1px 7px;
+  margin-right: 6px;
+  border-radius: 6px;
+  border: 1.5px solid var(--input-border);
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.mistake-note {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.mistake-correct-idea {
+  font-size: 13px;
+  color: var(--ok-ink);
+  background: var(--ok-bg);
+  border-left: 3px solid var(--green);
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+
+.mistake-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.mistake-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--input-border);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.mistake-btn:hover {
+  background: var(--soft);
+}
+
+.mistake-btn.is-primary {
+  background: var(--gold);
+  color: #1b1f2a;
+  border-color: var(--line);
+}
+
+.mistake-btn.is-ok {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+  border-color: var(--green);
+}
+
+.mistake-btn.is-danger {
+  background: var(--error-bg);
+  color: var(--error-ink);
+  border-color: var(--overdue-border);
+}
+
+/* PRINT SHEET (SCREEN HIDDEN) */
+.print-sheet {
+  display: none;
+}
+
 /* BACKUP & RESTORE */
 .backup-panel {
   background: var(--card);
@@ -1089,5 +1504,173 @@ footer a.footer-link:hover {
 
   .backup-actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mistake-form-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mistakes-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mistakes-print-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  .print-empty-hint {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A4 PORTRAIT PRINT LAYOUT */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: auto !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .hero,
+  main.wrap,
+  footer,
+  .toast {
+    display: none !important;
+  }
+
+  #print-sheet {
+    display: block !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt;
+    line-height: 1.4;
+    width: 100%;
+  }
+
+  #print-sheet * {
+    color: #000000 !important;
+    box-shadow: none !important;
+  }
+
+  .print-header {
+    border-bottom: 2px solid #000000;
+    padding-bottom: 3mm;
+    margin-bottom: 5mm;
+  }
+
+  .print-header h1 {
+    font-size: 16pt;
+    font-weight: 900;
+    margin: 0 0 2mm;
+  }
+
+  .print-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2mm 6mm;
+    font-size: 11pt;
+    font-weight: 700;
+  }
+
+  .print-group {
+    margin-top: 5mm;
+  }
+
+  .print-subject-title {
+    font-size: 12.5pt;
+    font-weight: 900;
+    margin: 0 0 2mm;
+    padding-bottom: 1mm;
+    border-bottom: 1.5px solid #000000;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 11pt;
+    background: #ffffff !important;
+  }
+
+  .print-table thead {
+    display: table-header-group;
+  }
+
+  .print-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-table th,
+  .print-table td {
+    border: 1px solid #333333;
+    padding: 2mm;
+    vertical-align: top;
+    text-align: left;
+    background: #ffffff !important;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .print-table th {
+    font-weight: 900;
+    background: #f2f2f2 !important;
+  }
+
+  .print-col-check {
+    width: 9mm;
+    text-align: center !important;
+    font-size: 15pt;
+    line-height: 1.1;
+    vertical-align: middle !important;
+  }
+
+  .print-col-unit {
+    width: 22%;
+  }
+
+  .print-col-cause {
+    width: 29%;
+  }
+
+  .print-col-write {
+    width: 31%;
+    height: 20mm;
+    min-height: 20mm;
+  }
+
+  .print-col-date {
+    width: 13%;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .print-cell-sub {
+    margin-top: 1mm;
+    font-size: 11pt;
+  }
+
+  .print-footer {
+    margin-top: 6mm;
+    padding-top: 2mm;
+    border-top: 1px solid #333333;
+    font-size: 11pt;
   }
 }

@@ -104,6 +104,9 @@
         <div class="txt">
           <b>讀書計畫打卡</b>
           <small>看弱點、排明天，約 5 分鐘</small>
+          <div class="step-sub-actions">
+            <button id="kid-jump-mistakes" class="step-sub-link" type="button">看錯題小記</button>
+          </div>
         </div>
         <a class="go" href="/JHSEE-Study-Planner/">開始</a>
       </div>
@@ -112,6 +115,7 @@
         <span class="week" id="week" aria-label="最近七天完成狀況"></span>
       </div>
     </div>
+    <button id="kid-overdue-hint" class="kid-overdue-hint" type="button" hidden></button>
 
     <div class="tracks-wrap" id="tracks-wrap" data-study-mode="normal">
       <!-- Track A: 116 會考衝刺 -->
@@ -267,7 +271,138 @@
     </div>
     <div id="parent-summary-grid" class="summary-grid" aria-live="polite"></div>
 
-    <h2><span class="num">2</span>親子陪讀每週三件事</h2>
+    <section id="paper-mistakes-section" class="paper-mistakes-section" aria-labelledby="heading-paper-mistakes">
+      <h2 id="heading-paper-mistakes"><span class="num">2</span>紙本錯題小記</h2>
+      <div class="mistakes-panel">
+        <div class="mistakes-header">
+          <span id="mistakes-summary-pill" class="mistakes-summary-pill" aria-live="polite">未克服 0 題・到期 0 題</span>
+          <button
+            id="btn-toggle-mistake-form"
+            class="action-btn mistake-toggle-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="mistake-form-wrap"
+          >＋ 記一題錯題</button>
+        </div>
+
+        <div id="mistakes-toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+        <div id="mistake-form-wrap" class="mistake-form-wrap" hidden>
+          <form id="mistake-form" class="mistake-form" novalidate>
+            <div class="mistake-form-title" id="mistake-form-title">新增紙本錯題</div>
+
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="mf-subject">科目 <span class="req" aria-hidden="true">*</span></label>
+                <select id="mf-subject" name="subject" required></select>
+                <p class="field-error" id="err-subject" role="alert" hidden></p>
+              </div>
+
+              <div class="form-field">
+                <label for="mf-source-type">來源類型 <span class="req" aria-hidden="true">*</span></label>
+                <select id="mf-source-type" name="sourceType" required></select>
+                <p class="field-error" id="err-sourceType" role="alert" hidden></p>
+              </div>
+
+              <div class="form-field">
+                <label for="mf-mistake-type">錯因分類 <span class="req" aria-hidden="true">*</span></label>
+                <select id="mf-mistake-type" name="mistakeType" required></select>
+                <p class="field-error" id="err-mistakeType" role="alert" hidden></p>
+              </div>
+
+              <div class="form-field">
+                <label for="mf-redo-date">預計重做日 <span class="req" aria-hidden="true">*</span></label>
+                <input id="mf-redo-date" name="redoDate" type="date" required />
+                <p class="field-error" id="err-redoDate" role="alert" hidden></p>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="mf-note">錯題卡關點 <span class="req" aria-hidden="true">*</span></label>
+              <textarea
+                id="mf-note"
+                name="note"
+                rows="2"
+                required
+                placeholder="一句話記下錯在哪，例如：移項忘了變號"
+              ></textarea>
+              <p class="field-error" id="err-note" role="alert" hidden></p>
+            </div>
+
+            <div class="form-optional-group">
+              <div class="form-optional-label">補充資訊（選填，不填也能快速記下）</div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="mf-unit">單元／章節</label>
+                  <input id="mf-unit" name="unit" type="text" placeholder="例如：八上 2-1 畢氏定理" />
+                </div>
+
+                <div class="form-field">
+                  <label for="mf-source-note">來源補充</label>
+                  <input id="mf-source-note" name="sourceNote" type="text" placeholder="例如：第一次段考、康軒習作" />
+                </div>
+
+                <div class="form-field">
+                  <label for="mf-question-ref">題號／頁碼</label>
+                  <input id="mf-question-ref" name="questionRef" type="text" placeholder="例如：第 12 題 / P.45" />
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="mf-correct-idea">正確做法一句</label>
+                <textarea
+                  id="mf-correct-idea"
+                  name="correctIdea"
+                  rows="2"
+                  placeholder="寫下正確解法關鍵一句，重做時提醒自己"
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="mistake-form-actions">
+              <button id="btn-submit-mistake" class="action-btn" type="submit">儲存錯題</button>
+              <button id="btn-cancel-mistake" class="action-btn secondary" type="button">收合</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="mistakes-filters" role="group" aria-label="錯題篩選條件">
+          <label class="filter-field">
+            <span>科目篩選</span>
+            <select id="filter-mistake-subject" aria-label="依科目篩選"></select>
+          </label>
+          <label class="filter-field">
+            <span>狀態篩選</span>
+            <select id="filter-mistake-status" aria-label="依狀態篩選">
+              <option value="未克服" selected>未克服</option>
+              <option value="待重做">待重做</option>
+              <option value="已重做待確認">已重做待確認</option>
+              <option value="已克服">已克服</option>
+              <option value="全部">全部</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="mistakes-print-bar" role="group" aria-label="A4 列印控制">
+          <label class="filter-field print-scope-field">
+            <span>列印範圍</span>
+            <select id="print-scope" aria-label="選擇列印範圍">
+              <option value="due_and_todo" selected>到期與待重做（預設）</option>
+              <option value="all_open">未克服全部</option>
+              <option value="selected_subject">已選科目（依上方科目篩選）</option>
+            </select>
+          </label>
+          <button id="btn-print-mistakes" class="action-btn secondary print-btn" type="button">
+            🖨️ 列印 A4 錯題清單（0 題）
+          </button>
+          <p id="print-empty-hint" class="print-empty-hint" hidden>此範圍目前無錯題可列印</p>
+        </div>
+
+        <div id="mistakes-list" class="mistakes-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <h2><span class="num">3</span>親子陪讀每週三件事</h2>
     <ol class="parent-guide">
       <li>
         <b>看讀書計畫弱點</b>
@@ -283,10 +418,10 @@
       </li>
     </ol>
 
-    <h2><span class="num">3</span>全站進度一鍵備份／還原</h2>
+    <h2><span class="num">4</span>全站進度一鍵備份／還原</h2>
     <div class="backup-panel">
       <p class="backup-desc">
-        5 站裡，4 站在這個網站同網域：英文每日冒險、會考大冒險、讀書計畫、永和國中知識小站（jh-study-notes.progress.v1），進度存在這台裝置瀏覽器、大人總覽看得到、全站 JSON 備份含得進去。只有階硯筆記在 Vercel 獨立存放（家庭通行碼），進度不在這裡彙總、備份也不含階硯。
+        5 站裡，4 站在這個網站同網域：英文每日冒險、會考大冒險、讀書計畫、永和國中知識小站（jh-study-notes.progress.v1），進度存在這台裝置瀏覽器、大人總覽看得到、全站 JSON 備份含得進去。只有階硯筆記在 Vercel 獨立存放（家庭通行碼），進度不在這裡彙總、備份也不含階硯。紙本錯題小記也存在這台裝置、含在全站備份裡。
       </p>
       <div class="backup-actions">
         <button id="btn-export-backup" class="action-btn" type="button">📥 匯出備份 (.json)</button>
@@ -305,6 +440,8 @@
     </div>
   </footer>
 </main>
+
+<section id="print-sheet" class="print-sheet" aria-label="A4 錯題重做清單"></section>
 
 <script type="module" src="assets/js/hub.js"></script>
 </body>
