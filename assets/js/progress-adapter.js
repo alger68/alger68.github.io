@@ -27,7 +27,8 @@ export const MANAGED_STORAGE_KEYS = Object.freeze([
   'jhseePlanner.v1.miniChecks',
   'jhseePlanner.v1.mastery',
   'jhseePlanner.v1.ui',
-  'jh-study-notes.progress.v1'
+  'jh-study-notes.progress.v1',
+  'jhsee-paper-mistakes-v1'
 ]);
 
 function isPlainObject(value) {

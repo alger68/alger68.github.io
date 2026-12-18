@@ -1,4 +1,11 @@
 import { MANAGED_STORAGE_KEYS } from './progress-adapter.js';
+import {
+  PAPER_MISTAKES_KEY,
+  validatePaperMistakesStore,
+  mergePaperMistakesItems,
+  loadPaperMistakes,
+  savePaperMistakes
+} from './paper-mistakes.js';
 
 export const BACKUP_SCHEMA_VERSION = 1;
 
@@ -84,6 +91,16 @@ export function validateBackupPayload(rawJson) {
     }
   }
 
+  if (Object.prototype.hasOwnProperty.call(parsed.keys, PAPER_MISTAKES_KEY)) {
+    const mistakesValidation = validatePaperMistakesStore(parsed.keys[PAPER_MISTAKES_KEY]);
+    if (!mistakesValidation.ok) {
+      return {
+        ok: false,
+        error: '紙本錯題資料格式無效'
+      };
+    }
+  }
+
   return { ok: true, payload: parsed };
 }
 
@@ -112,15 +129,42 @@ export function restoreBackupPayload(storage, rawOrPayload) {
 
   const restoredKeys = [];
   const skippedKeys = [];
+  const hasIncomingMistakes = Object.prototype.hasOwnProperty.call(
+    validation.payload.keys,
+    PAPER_MISTAKES_KEY
+  );
+  let paperMistakesMerge;
 
   try {
     for (const [key, value] of Object.entries(validation.payload.keys)) {
-      if (MANAGED_KEY_SET.has(key)) {
+      if (key === PAPER_MISTAKES_KEY) {
+        const incomingCheck = validatePaperMistakesStore(value);
+        const localStore = loadPaperMistakes(storage);
+        const merged = mergePaperMistakesItems(localStore.items, incomingCheck.store.items);
+        const saved = savePaperMistakes(storage, merged.items);
+        if (!saved.ok) {
+          throw new Error(saved.error || '寫入紙本錯題資料失敗');
+        }
+        restoredKeys.push(key);
+        paperMistakesMerge = {
+          mode: 'merged',
+          totalCount: merged.items.length,
+          addedCount: merged.addedCount,
+          updatedCount: merged.updatedCount
+        };
+      } else if (MANAGED_KEY_SET.has(key)) {
         storage.setItem(key, value);
         restoredKeys.push(key);
       } else {
         skippedKeys.push(key);
       }
+    }
+
+    if (!hasIncomingMistakes) {
+      paperMistakesMerge = {
+        mode: 'preserved_existing',
+        existingCount: loadPaperMistakes(storage).items.length
+      };
     }
   } catch (error) {
     return {
@@ -134,6 +178,7 @@ export function restoreBackupPayload(storage, rawOrPayload) {
   return {
     ok: true,
     restoredKeys,
-    skippedKeys
+    skippedKeys,
+    paperMistakesMerge
   };
 }

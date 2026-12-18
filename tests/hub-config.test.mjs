@@ -37,7 +37,7 @@ test('test_tw_date_and_backup_filename_use_taiwan_timezone', () => {
 });
 
 test('test_computeExamCountdown_uses_taiwan_calendar_dates_and_handles_boundaries', () => {
-  // 2026-12-18 -> 2027-05-15 = 148 days = 21 週 1 天 (regression check from MUSE review)
+  // 2026-12-18 -> 2027-05-15 = 148 days = 21 週 1 天 (MUSE anchor 148)
   const day148 = computeExamCountdown(HUB_CONFIG.examDateISO, new Date('2026-12-18T10:00:00+08:00'));
   assert.deepEqual(day148, {
     daysLeft: 148,
@@ -47,7 +47,17 @@ test('test_computeExamCountdown_uses_taiwan_calendar_dates_and_handles_boundarie
     isExamDayOrPast: false
   });
 
-  // 2027-05-13T16:30:00Z is 2027-05-14 00:30 in Taiwan -> 1 day left (< 1 week)
+  // 2026-12-19 -> 2027-05-15 = 147 days = 21 週 (MUSE anchor 147, exact division)
+  const day147 = computeExamCountdown(HUB_CONFIG.examDateISO, new Date('2026-12-19T10:00:00+08:00'));
+  assert.deepEqual(day147, {
+    daysLeft: 147,
+    weeks: 21,
+    remDays: 0,
+    weeksText: '21 週',
+    isExamDayOrPast: false
+  });
+
+  // 2027-05-13T16:30:00Z is 2027-05-14 00:30 in Taiwan -> 1 day left (< 1 week, MUSE anchor 1)
   const oneDayBefore = computeExamCountdown(HUB_CONFIG.examDateISO, new Date('2027-05-13T16:30:00Z'));
   assert.deepEqual(oneDayBefore, {
     daysLeft: 1,
@@ -57,7 +67,17 @@ test('test_computeExamCountdown_uses_taiwan_calendar_dates_and_handles_boundarie
     isExamDayOrPast: false
   });
 
-  // Exactly 7 days before -> 1 週 (exact division, no remainder)
+  // 6 days before -> < 1 week, weeksText empty (MUSE anchor 6)
+  const sixDaysBefore = computeExamCountdown(HUB_CONFIG.examDateISO, new Date('2027-05-09T10:00:00+08:00'));
+  assert.deepEqual(sixDaysBefore, {
+    daysLeft: 6,
+    weeks: 0,
+    remDays: 6,
+    weeksText: '',
+    isExamDayOrPast: false
+  });
+
+  // Exactly 7 days before -> 1 週 (exact division, no remainder, MUSE anchor 7)
   const sevenDaysBefore = computeExamCountdown(HUB_CONFIG.examDateISO, new Date('2027-05-08T10:00:00+08:00'));
   assert.deepEqual(sevenDaysBefore, {
     daysLeft: 7,

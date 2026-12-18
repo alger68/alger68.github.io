@@ -163,3 +163,164 @@ test('test_failed_validation_never_mutates_storage', () => {
     assert.deepEqual(Object.fromEntries(storage.store), initial);
   }
 });
+
+test('test_restore_old_backup_without_paper_mistakes_preserves_existing_mistakes', () => {
+  const existingMistakes = JSON.stringify({
+    version: 1,
+    items: [
+      {
+        id: 'pm-local-1',
+        subject: '數學',
+        unit: '一元二次方程式',
+        sourceType: '段考',
+        sourceNote: '',
+        questionRef: '第 5 題',
+        mistakeType: '計算粗心',
+        note: '移項忘記變號',
+        correctIdea: '',
+        redoDate: '2026-12-22',
+        status: '待重做',
+        redoCount: 0,
+        lastRedoAt: null,
+        createdAt: '2026-12-18T00:00:00.000Z',
+        updatedAt: '2026-12-18T00:00:00.000Z'
+      }
+    ]
+  });
+
+  const storage = createMemoryStorage({
+    'jhsee-hub-v1': '{"2026-12-14":{"en":true}}',
+    'jhsee-paper-mistakes-v1': existingMistakes
+  });
+
+  const oldBackup = {
+    schemaVersion: 1,
+    exportedAt: '2026-12-15T00:00:00.000Z',
+    origin: 'https://alger68.github.io',
+    keys: {
+      'jhsee-hub-v1': '{"2026-12-15":{"en":true,"all":true}}'
+    }
+  };
+
+  const result = restoreBackupPayload(storage, JSON.stringify(oldBackup));
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.restoredKeys, ['jhsee-hub-v1']);
+  assert.deepEqual(result.paperMistakesMerge, {
+    mode: 'preserved_existing',
+    existingCount: 1
+  });
+  assert.equal(storage.getItem('jhsee-hub-v1'), '{"2026-12-15":{"en":true,"all":true}}');
+  assert.equal(storage.getItem('jhsee-paper-mistakes-v1'), existingMistakes);
+});
+
+test('test_restore_merges_paper_mistakes_by_id_and_newer_updatedAt', () => {
+  const base = {
+    subject: '自然',
+    unit: '力學',
+    sourceType: '模考',
+    sourceNote: '',
+    questionRef: '',
+    mistakeType: '觀念不懂',
+    correctIdea: '',
+    redoDate: '2026-12-22',
+    status: '待重做',
+    redoCount: 0,
+    lastRedoAt: null,
+    createdAt: '2026-12-18T00:00:00.000Z'
+  };
+
+  const localStore = {
+    version: 1,
+    items: [
+      { ...base, id: 'keep-local', note: '本地獨有', updatedAt: '2026-12-18T01:00:00.000Z' },
+      { ...base, id: 'conflict-local-newer', note: '本地較新', updatedAt: '2026-12-20T00:00:00.000Z' },
+      { ...base, id: 'conflict-backup-newer', note: '本地較舊', updatedAt: '2026-12-18T05:00:00.000Z' }
+    ]
+  };
+
+  const incomingStore = {
+    version: 1,
+    items: [
+      { ...base, id: 'add-from-backup', note: '備份新增', updatedAt: '2026-12-19T00:00:00.000Z' },
+      { ...base, id: 'conflict-local-newer', note: '備份較舊', updatedAt: '2026-12-19T00:00:00.000Z' },
+      { ...base, id: 'conflict-backup-newer', note: '備份較新', updatedAt: '2026-12-21T00:00:00.000Z' }
+    ]
+  };
+
+  const storage = createMemoryStorage({
+    'jhsee-paper-mistakes-v1': JSON.stringify(localStore)
+  });
+
+  const backup = {
+    schemaVersion: 1,
+    exportedAt: '2026-12-21T01:00:00.000Z',
+    origin: 'https://alger68.github.io',
+    keys: {
+      'jhsee-hub-v1': '{"2026-12-21":{"en":true}}',
+      'jhsee-paper-mistakes-v1': JSON.stringify(incomingStore)
+    }
+  };
+
+  const result = restoreBackupPayload(storage, JSON.stringify(backup));
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.restoredKeys, ['jhsee-hub-v1', 'jhsee-paper-mistakes-v1']);
+  assert.deepEqual(result.paperMistakesMerge, {
+    mode: 'merged',
+    totalCount: 4,
+    addedCount: 1,
+    updatedCount: 1
+  });
+
+  const merged = JSON.parse(storage.getItem('jhsee-paper-mistakes-v1'));
+  assert.equal(merged.version, 1);
+  const byId = new Map(merged.items.map(i => [i.id, i]));
+  assert.equal(byId.get('keep-local').note, '本地獨有');
+  assert.equal(byId.get('add-from-backup').note, '備份新增');
+  assert.equal(byId.get('conflict-local-newer').note, '本地較新');
+  assert.equal(byId.get('conflict-backup-newer').note, '備份較新');
+});
+
+test('test_restore_rejects_corrupt_paper_mistakes_without_mutating_any_key', () => {
+  const initial = {
+    'jhsee-hub-v1': '{"2026-12-18":{"en":true}}',
+    'jhsee-paper-mistakes-v1': JSON.stringify({ version: 1, items: [] }),
+    'unrelated-key': 'keep-untouched'
+  };
+  const storage = createMemoryStorage(initial);
+
+  const corruptBackups = [
+    JSON.stringify({
+      schemaVersion: 1,
+      exportedAt: '2026-12-18T00:00:00.000Z',
+      keys: {
+        'jhsee-hub-v1': '{"2026-12-19":{"en":true}}',
+        'jhsee-paper-mistakes-v1': '{broken-json'
+      }
+    }),
+    JSON.stringify({
+      schemaVersion: 1,
+      exportedAt: '2026-12-18T00:00:00.000Z',
+      keys: {
+        'jhsee-hub-v1': '{"2026-12-19":{"en":true}}',
+        'jhsee-paper-mistakes-v1': JSON.stringify({ version: 99, items: [] })
+      }
+    }),
+    JSON.stringify({
+      schemaVersion: 1,
+      exportedAt: '2026-12-18T00:00:00.000Z',
+      keys: {
+        'jhsee-hub-v1': '{"2026-12-19":{"en":true}}',
+        'jhsee-paper-mistakes-v1': JSON.stringify({ version: 1, items: [{ id: 'bad', subject: '未知科目' }] })
+      }
+    })
+  ];
+
+  for (const bad of corruptBackups) {
+    const res = restoreBackupPayload(storage, bad);
+    assert.equal(res.ok, false);
+    assert.equal(res.error, '紙本錯題資料格式無效');
+    assert.deepEqual(res.restoredKeys, []);
+    assert.deepEqual(res.skippedKeys, []);
+    assert.deepEqual(Object.fromEntries(storage.store), initial);
+  }
+});
