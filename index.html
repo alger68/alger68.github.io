@@ -318,25 +318,30 @@
             </div>
 
             <div class="form-field">
-              <label for="mf-note">錯題卡關點 <span class="req" aria-hidden="true">*</span></label>
-              <textarea
-                id="mf-note"
-                name="note"
-                rows="2"
+              <label for="mf-unit">單元／章節 <span class="req" aria-hidden="true">*</span></label>
+              <input
+                id="mf-unit"
+                name="unit"
+                type="text"
                 required
-                placeholder="一句話記下錯在哪，例如：移項忘了變號"
-              ></textarea>
-              <p class="field-error" id="err-note" role="alert" hidden></p>
+                placeholder="例如：八上 2-1 畢氏定理"
+              />
+              <p class="field-error" id="err-unit" role="alert" hidden></p>
             </div>
 
             <div class="form-optional-group">
               <div class="form-optional-label">補充資訊（選填，不填也能快速記下）</div>
-              <div class="form-grid">
-                <div class="form-field">
-                  <label for="mf-unit">單元／章節</label>
-                  <input id="mf-unit" name="unit" type="text" placeholder="例如：八上 2-1 畢氏定理" />
-                </div>
+              <div class="form-field">
+                <label for="mf-note">錯在哪（選填，一句話）</label>
+                <textarea
+                  id="mf-note"
+                  name="note"
+                  rows="2"
+                  placeholder="一句話記下錯在哪，例如：移項忘了變號"
+                ></textarea>
+              </div>
 
+              <div class="form-grid">
                 <div class="form-field">
                   <label for="mf-source-note">來源補充</label>
                   <input id="mf-source-note" name="sourceNote" type="text" placeholder="例如：第一次段考、康軒習作" />

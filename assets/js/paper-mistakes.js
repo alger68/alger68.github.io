@@ -87,7 +87,7 @@ export function addTaiwanDays(baseDateStr, days) {
 }
 
 export function defaultRedoDate(now = new Date()) {
-  return addTaiwanDays(twDateKey(now), 3);
+  return addTaiwanDays(twDateKey(now), 7);
 }
 
 export function validateMistakeInput(input) {
@@ -99,6 +99,11 @@ export function validateMistakeInput(input) {
     errors.subject = '請選擇有效的科目';
   }
 
+  const unit = typeof data.unit === 'string' ? data.unit.trim() : '';
+  if (!unit) {
+    errors.unit = '請填寫單元或章節名稱';
+  }
+
   const sourceType = typeof data.sourceType === 'string' ? data.sourceType.trim() : '';
   if (!SOURCE_TYPE_SET.has(sourceType)) {
     errors.sourceType = '請選擇有效的來源類型';
@@ -107,11 +112,6 @@ export function validateMistakeInput(input) {
   const mistakeType = typeof data.mistakeType === 'string' ? data.mistakeType.trim() : '';
   if (!MISTAKE_TYPE_SET.has(mistakeType)) {
     errors.mistakeType = '請選擇有效的錯因分類';
-  }
-
-  const note = typeof data.note === 'string' ? data.note.trim() : '';
-  if (!note) {
-    errors.note = '請填寫錯題內容或卡關點';
   }
 
   const redoDate = typeof data.redoDate === 'string' ? data.redoDate.trim() : '';
@@ -127,12 +127,12 @@ export function validateMistakeInput(input) {
     ok: true,
     value: {
       subject,
-      unit: normalizeOptionalString(data.unit),
+      unit,
       sourceType,
       sourceNote: normalizeOptionalString(data.sourceNote),
       questionRef: normalizeOptionalString(data.questionRef),
       mistakeType,
-      note,
+      note: normalizeOptionalString(data.note),
       correctIdea: normalizeOptionalString(data.correctIdea),
       redoDate
     }
@@ -338,15 +338,35 @@ function validateStoredItem(item, index) {
     return { ok: false, error: `第 ${index + 1} 筆錯題缺少有效的 id` };
   }
 
-  const baseCheck = validateMistakeInput(item);
-  if (!baseCheck.ok) {
-    return { ok: false, error: `第 ${index + 1} 筆錯題欄位無效` };
-  }
-
-  const optionalKeys = ['unit', 'sourceNote', 'questionRef', 'correctIdea'];
+  const optionalKeys = ['unit', 'note', 'sourceNote', 'questionRef', 'correctIdea'];
   for (const key of optionalKeys) {
     if (item[key] !== undefined && typeof item[key] !== 'string') {
       return { ok: false, error: `第 ${index + 1} 筆錯題欄位 ${key} 必須為字串` };
+    }
+  }
+
+  const baseCheck = validateMistakeInput(item);
+  let baseValue;
+  if (baseCheck.ok) {
+    baseValue = baseCheck.value;
+  } else {
+    // Backward compatibility: allow legacy Phase 2 items with empty unit when note is non-empty
+    const errorKeys = Object.keys(baseCheck.errors);
+    const hasLegacyNote = typeof item.note === 'string' && item.note.trim().length > 0;
+    if (errorKeys.length === 1 && errorKeys[0] === 'unit' && hasLegacyNote) {
+      baseValue = {
+        subject: item.subject.trim(),
+        unit: '',
+        sourceType: item.sourceType.trim(),
+        sourceNote: normalizeOptionalString(item.sourceNote),
+        questionRef: normalizeOptionalString(item.questionRef),
+        mistakeType: item.mistakeType.trim(),
+        note: item.note.trim(),
+        correctIdea: normalizeOptionalString(item.correctIdea),
+        redoDate: item.redoDate.trim()
+      };
+    } else {
+      return { ok: false, error: `第 ${index + 1} 筆錯題欄位無效` };
     }
   }
 
@@ -370,7 +390,7 @@ function validateStoredItem(item, index) {
     ok: true,
     item: {
       id: item.id,
-      ...baseCheck.value,
+      ...baseValue,
       status: item.status,
       redoCount: item.redoCount,
       lastRedoAt: item.lastRedoAt,

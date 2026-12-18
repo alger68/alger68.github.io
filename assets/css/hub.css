@@ -1667,8 +1667,33 @@ footer a.footer-link:hover {
     font-size: 11pt;
   }
 
-  .print-footer {
+  .print-online-summary {
     margin-top: 6mm;
+    padding: 2.5mm 3mm;
+    border: 1px solid #333333;
+    background: #fafafa !important;
+    font-size: 10.5pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-online-summary h4 {
+    font-size: 11pt;
+    font-weight: 900;
+    margin: 0 0 1.5mm;
+  }
+
+  .print-online-summary ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5mm 5mm;
+    margin: 0;
+    padding: 0;
+  }
+
+  .print-footer {
+    margin-top: 4mm;
     padding-top: 2mm;
     border-top: 1px solid #333333;
     font-size: 11pt;

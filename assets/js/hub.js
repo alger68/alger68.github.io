@@ -762,7 +762,8 @@ function buildPrintSheet(selectedItems, { scope, selectedSubject }, now = new Da
       tdUnit.textContent = unitParts.join(' · ') || item.sourceType;
 
       const tdCause = createEl('td', 'print-col-cause');
-      tdCause.append(createEl('div', '', `[${item.mistakeType}] ${item.note}`));
+      const causeText = item.note ? `[${item.mistakeType}] ${item.note}` : `[${item.mistakeType}]`;
+      tdCause.append(createEl('div', '', causeText));
       if (item.correctIdea) {
         tdCause.append(createEl('div', 'print-cell-sub', `正確做法：${item.correctIdea}`));
       }
@@ -778,8 +779,26 @@ function buildPrintSheet(selectedItems, { scope, selectedSubject }, now = new Da
     sheet.append(section);
   }
 
+  const sitesSummary = readAllSitesSummary(window.localStorage, now);
+  const onlineBox = createEl('section', 'print-online-summary');
+  onlineBox.append(createEl('h4', '', '線上同網域 4 站待複習摘要（唯讀）'));
+  const onlineList = document.createElement('ul');
+  const formatSiteCount = (site, textFn) => {
+    if (site.status === 'ok') return textFn(site);
+    if (site.status === 'error') return '讀取異常';
+    return '尚無紀錄';
+  };
+  onlineList.append(
+    createEl('li', '', `116 會考大冒險：${formatSiteCount(sitesSummary.allSubjects, s => `待複習錯題 ${s.wrongCount} 題`)}`),
+    createEl('li', '', `英文每日冒險：${formatSiteCount(sitesSummary.english, s => `待複習錯題 ${s.pendingWrongCount} 題`)}`),
+    createEl('li', '', `讀書計畫：${formatSiteCount(sitesSummary.planner, s => `待複習排程 ${s.pendingReviewCount} 筆`)}`),
+    createEl('li', '', `總基地今日三步驟：${formatSiteCount(sitesSummary.hub, s => `今日完成 ${s.todayDoneCount} / 3`)}`)
+  );
+  onlineBox.append(onlineList);
+  sheet.append(onlineBox);
+
   sheet.append(
-    createEl('p', 'print-footer', '註：階硯筆記在 Vercel 獨立存放，不在本清單內。')
+    createEl('p', 'print-footer', '註：線上各站詳細題目請於各網站內練習；階硯筆記在 Vercel 獨立存放，不在本清單內。')
   );
 }
 
@@ -823,9 +842,9 @@ function initPaperMistakesUI() {
 
   const requiredFieldMap = {
     subject: { input: fieldSubject, error: document.getElementById('err-subject') },
+    unit: { input: fieldUnit, error: document.getElementById('err-unit') },
     sourceType: { input: fieldSourceType, error: document.getElementById('err-sourceType') },
     mistakeType: { input: fieldMistakeType, error: document.getElementById('err-mistakeType') },
-    note: { input: fieldNote, error: document.getElementById('err-note') },
     redoDate: { input: fieldRedoDate, error: document.getElementById('err-redoDate') }
   };
 
@@ -974,10 +993,10 @@ function initPaperMistakesUI() {
 
     const body = createEl('div', 'mistake-body');
     const noteLine = document.createElement('div');
-    noteLine.append(
-      createEl('span', 'mistake-type-tag', item.mistakeType),
-      createEl('span', 'mistake-note', item.note)
-    );
+    noteLine.append(createEl('span', 'mistake-type-tag', item.mistakeType));
+    if (item.note) {
+      noteLine.append(createEl('span', 'mistake-note', item.note));
+    }
     body.append(noteLine);
 
     if (item.correctIdea) {
@@ -1222,7 +1241,7 @@ function initPaperMistakesUI() {
       if (formWrap) {
         formWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
-      if (fieldNote) fieldNote.focus();
+      if (fieldUnit) fieldUnit.focus();
     } else if (action === 'delete') {
       if (!window.confirm('確定刪除這筆錯題紀錄？')) return;
       const next = items.filter(it => it.id !== id);

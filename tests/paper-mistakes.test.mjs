@@ -54,13 +54,15 @@ test('test_validateMistakeInput_rejects_missing_required_fields', () => {
   const missingAll = validateMistakeInput({});
   assert.equal(missingAll.ok, false);
   assert.ok(missingAll.errors.subject);
+  assert.ok(missingAll.errors.unit);
   assert.ok(missingAll.errors.sourceType);
   assert.ok(missingAll.errors.mistakeType);
-  assert.ok(missingAll.errors.note);
+  assert.equal(missingAll.errors.note, undefined);
   assert.ok(missingAll.errors.redoDate);
 
   const invalidDate = validateMistakeInput({
     subject: '數學',
+    unit: '一元二次方程式',
     sourceType: '段考',
     mistakeType: '計算粗心',
     note: '移項忘記變號',
@@ -68,6 +70,18 @@ test('test_validateMistakeInput_rejects_missing_required_fields', () => {
   });
   assert.equal(invalidDate.ok, false);
   assert.ok(invalidDate.errors.redoDate);
+
+  // Tap-based quick entry: unit required, note optional
+  const noteOptional = validateMistakeInput({
+    subject: '數學',
+    unit: '畢氏定理',
+    sourceType: '段考',
+    mistakeType: '步驟跳步',
+    redoDate: '2026-12-26'
+  });
+  assert.equal(noteOptional.ok, true);
+  assert.equal(noteOptional.value.unit, '畢氏定理');
+  assert.equal(noteOptional.value.note, '');
 
   const valid = validateMistakeInput({
     subject: '數學',
@@ -95,14 +109,15 @@ test('test_validateMistakeInput_rejects_missing_required_fields', () => {
 });
 
 test('test_create_and_overdue_check_treat_today_as_overdue', () => {
-  // 2026-12-18T16:30:00Z is 2026-12-19 00:30 in Taiwan (UTC+8)
+  // 2026-12-18T16:30:00Z is 2026-12-19 00:30 in Taiwan (UTC+8) -> +7 days = 2026-12-26
   const now = new Date('2026-12-18T16:30:00Z');
-  assert.equal(defaultRedoDate(now), '2026-12-22');
+  assert.equal(defaultRedoDate(now), '2026-12-26');
   assert.equal(addTaiwanDays('2026-12-30', 3), '2027-01-02');
 
   const item = createPaperMistake(
     {
       subject: '英文',
+      unit: '關係代名詞',
       sourceType: '練習卷',
       mistakeType: '看錯題目',
       note: '關係代名詞 which/that 誤選',
@@ -141,6 +156,7 @@ test('test_status_transitions_redo_count_and_7_21_day_suggestions', () => {
   const created = createPaperMistake(
     {
       subject: '自然',
+      unit: '浮力與阿基米德原理',
       sourceType: '模考',
       mistakeType: '觀念不懂',
       note: '浮力與排開液體體積混淆',
@@ -423,4 +439,17 @@ test('test_mergePaperMistakesItems_picks_newer_updatedAt_and_preserves_unique', 
   assert.equal(validatePaperMistakesStore({ version: 1, items: 'bad' }).ok, false);
   assert.equal(validatePaperMistakesStore({ version: 1, items: [{ id: '' }] }).ok, false);
   assert.equal(validatePaperMistakesStore({ version: 1, items: merged.items }).ok, true);
+
+  // Backward compatibility: legacy stored item with empty unit and non-empty note STILL validates
+  const legacyItem = {
+    ...baseItem,
+    id: 'legacy-1',
+    unit: '',
+    note: '舊版只有填錯因筆記',
+    updatedAt: '2026-12-18T00:00:00.000Z'
+  };
+  const legacyCheck = validatePaperMistakesStore({ version: 1, items: [legacyItem] });
+  assert.equal(legacyCheck.ok, true);
+  assert.equal(legacyCheck.store.items[0].note, '舊版只有填錯因筆記');
+  assert.equal(legacyCheck.store.items[0].unit, '');
 });

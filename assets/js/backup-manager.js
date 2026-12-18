@@ -6,6 +6,13 @@ import {
   loadPaperMistakes,
   savePaperMistakes
 } from './paper-mistakes.js';
+import {
+  WRITING_NONMC_KEY,
+  validateWritingNonMcStore,
+  mergeWritingNonMcStores,
+  loadWritingNonMcStore,
+  saveWritingNonMcStore
+} from './writing-nonmc-core.js';
 
 export const BACKUP_SCHEMA_VERSION = 1;
 
@@ -101,6 +108,16 @@ export function validateBackupPayload(rawJson) {
     }
   }
 
+  if (Object.prototype.hasOwnProperty.call(parsed.keys, WRITING_NONMC_KEY)) {
+    const writingValidation = validateWritingNonMcStore(parsed.keys[WRITING_NONMC_KEY]);
+    if (!writingValidation.ok) {
+      return {
+        ok: false,
+        error: '寫作與數學非選練習資料格式無效'
+      };
+    }
+  }
+
   return { ok: true, payload: parsed };
 }
 
@@ -133,7 +150,12 @@ export function restoreBackupPayload(storage, rawOrPayload) {
     validation.payload.keys,
     PAPER_MISTAKES_KEY
   );
+  const hasIncomingWritingNonMc = Object.prototype.hasOwnProperty.call(
+    validation.payload.keys,
+    WRITING_NONMC_KEY
+  );
   let paperMistakesMerge;
+  let writingNonMcMerge;
 
   try {
     for (const [key, value] of Object.entries(validation.payload.keys)) {
@@ -152,6 +174,23 @@ export function restoreBackupPayload(storage, rawOrPayload) {
           addedCount: merged.addedCount,
           updatedCount: merged.updatedCount
         };
+      } else if (key === WRITING_NONMC_KEY) {
+        const incomingCheck = validateWritingNonMcStore(value);
+        const localStore = loadWritingNonMcStore(storage);
+        const merged = mergeWritingNonMcStores(localStore, incomingCheck.store);
+        const saved = saveWritingNonMcStore(storage, merged.store);
+        if (!saved.ok) {
+          throw new Error(saved.error || '寫入寫作與數學非選練習資料失敗');
+        }
+        restoredKeys.push(key);
+        writingNonMcMerge = {
+          mode: 'merged',
+          totalSessions: merged.store.sessions.length,
+          addedSessions: merged.addedSessions,
+          updatedSessions: merged.updatedSessions,
+          masteryCount: Object.keys(merged.store.mastery).length,
+          updatedMastery: merged.updatedMastery
+        };
       } else if (MANAGED_KEY_SET.has(key)) {
         storage.setItem(key, value);
         restoredKeys.push(key);
@@ -164,6 +203,13 @@ export function restoreBackupPayload(storage, rawOrPayload) {
       paperMistakesMerge = {
         mode: 'preserved_existing',
         existingCount: loadPaperMistakes(storage).items.length
+      };
+    }
+
+    if (!hasIncomingWritingNonMc) {
+      writingNonMcMerge = {
+        mode: 'preserved_existing',
+        existingSessions: loadWritingNonMcStore(storage).sessions.length
       };
     }
   } catch (error) {
@@ -179,6 +225,7 @@ export function restoreBackupPayload(storage, rawOrPayload) {
     ok: true,
     restoredKeys,
     skippedKeys,
-    paperMistakesMerge
+    paperMistakesMerge,
+    writingNonMcMerge
   };
 }
