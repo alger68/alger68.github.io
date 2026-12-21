@@ -66,7 +66,12 @@ test('test_empty_storage_returns_hasAnyData_false_without_throwing', () => {
   assert.equal(summary.planner.pendingReviewCount, 0);
   assert.equal(summary.planner.studyNotesAnsweredCount, 0);
 
+  assert.equal(summary.completeNotes.status, 'empty');
+  assert.equal(summary.completeNotes.masteredCount, 0);
+  assert.equal(summary.completeNotes.totalUnits, 35);
+
   assert.ok(Object.isFrozen(MANAGED_STORAGE_KEYS));
+  assert.ok(MANAGED_STORAGE_KEYS.includes('hk116_mastered_v1'));
   assert.ok(MANAGED_STORAGE_KEYS.includes('jhsee-hub-v1'));
   assert.ok(MANAGED_STORAGE_KEYS.includes('jhsee.adventure.v1'));
   assert.ok(MANAGED_STORAGE_KEYS.includes('jhseeStateV2'));
@@ -252,4 +257,22 @@ test('test_readAllSitesSummary_never_mutates_storage', () => {
   assert.equal(summary.english.completedDaysCount, 2);
   assert.equal(summary.english.xp, 50);
   assert.deepEqual(Object.fromEntries(storage.store), initial);
+});
+
+test('test_completeNotes_reads_mastered_units_and_isolates_corrupt_json', () => {
+  const okStorage = createMemoryStorage({
+    hk116_mastered_v1: JSON.stringify(['elite-01', 'math-01', 'math-01', 'science-03'])
+  });
+  const okSummary = readAllSitesSummary(okStorage, new Date('2026-12-22T12:00:00+08:00'));
+  assert.equal(okSummary.hasAnyData, true);
+  assert.equal(okSummary.completeNotes.status, 'ok');
+  assert.equal(okSummary.completeNotes.masteredCount, 3);
+  assert.equal(okSummary.completeNotes.totalUnits, 35);
+
+  const badStorage = createMemoryStorage({
+    hk116_mastered_v1: '{bad-json'
+  });
+  const badSummary = readAllSitesSummary(badStorage, new Date('2026-12-22T12:00:00+08:00'));
+  assert.equal(badSummary.completeNotes.status, 'error');
+  assert.equal(badSummary.hub.status, 'empty');
 });

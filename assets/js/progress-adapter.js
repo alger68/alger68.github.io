@@ -1,6 +1,7 @@
 const DAY_MS = 86400000;
 const TW_OFFSET_MS = 8 * 3600000;
 const ENGLISH_TOTAL_DAYS = 250;
+const COMPLETE_NOTES_TOTAL_UNITS = 35;
 
 const PLANNER_EXTRA_KEYS = Object.freeze([
   'jhseePlanner.v1.profile',
@@ -29,7 +30,10 @@ export const MANAGED_STORAGE_KEYS = Object.freeze([
   'jhseePlanner.v1.ui',
   'jh-study-notes.progress.v1',
   'jhsee-paper-mistakes-v1',
-  'jhsee-writing-nonmc-v1'
+  'jhsee-writing-nonmc-v1',
+  'hk116_mastered_v1',
+  'hk116_exam_date',
+  'hk116_theme'
 ]);
 
 function isPlainObject(value) {
@@ -359,8 +363,29 @@ function readPlannerSummary(storage, today) {
   }
 }
 
+function readCompleteNotesSummary(storage) {
+  const base = {
+    status: 'empty',
+    masteredCount: 0,
+    totalUnits: COMPLETE_NOTES_TOTAL_UNITS
+  };
+  try {
+    const raw = safeGetItem(storage, 'hk116_mastered_v1');
+    if (raw == null) return base;
+    const arr = parseJsonArray(raw, 'hk116_mastered_v1');
+    const uniqueIds = new Set(arr.filter(id => typeof id === 'string' && id.trim().length > 0));
+    return {
+      status: 'ok',
+      masteredCount: uniqueIds.size,
+      totalUnits: COMPLETE_NOTES_TOTAL_UNITS
+    };
+  } catch {
+    return { ...base, status: 'error' };
+  }
+}
+
 /**
- * Strictly read-only cross-site summary reader across the 4 same-origin JHSEE apps.
+ * Strictly read-only cross-site summary reader across the same-origin JHSEE apps.
  */
 export function readAllSitesSummary(storage, now = new Date()) {
   const today = twDateKey(now);
@@ -368,8 +393,9 @@ export function readAllSitesSummary(storage, now = new Date()) {
   const allSubjects = readAllSubjectsSummary(storage);
   const english = readEnglishSummary(storage, today);
   const planner = readPlannerSummary(storage, today);
+  const completeNotes = readCompleteNotesSummary(storage);
 
-  const hasAnyData = [hub, allSubjects, english, planner].some(
+  const hasAnyData = [hub, allSubjects, english, planner, completeNotes].some(
     site => site.status === 'ok'
   );
 
@@ -378,6 +404,7 @@ export function readAllSitesSummary(storage, now = new Date()) {
     hub,
     allSubjects,
     english,
-    planner
+    planner,
+    completeNotes
   };
 }

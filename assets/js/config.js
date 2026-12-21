@@ -5,6 +5,7 @@ export const HUB_CONFIG = Object.freeze({
   studyModeStorageKey: 'jhsee-hub-mode-v1',
   juniorHighNotesUrl: 'https://junior-high-study-notes.vercel.app/curriculum',
   sites: Object.freeze({
+    completeNotes: '/JHSEE-Complete-Notes/',
     studyNotes: '/JHSEE-Study-Planner/assets/study-notes/',
     allSubjects: '/JHSEE-All-Subjects/',
     english: '/JHSEE-English-Adventure/',

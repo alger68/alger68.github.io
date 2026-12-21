@@ -393,8 +393,9 @@ function renderParentSummary() {
     summary.hub,
     summary.allSubjects,
     summary.english,
-    summary.planner
-  ].some(site => site.status === 'error');
+    summary.planner,
+    summary.completeNotes
+  ].some(site => site && site.status === 'error');
 
   emptyEl.hidden = summary.hasAnyData;
   gridEl.textContent = '';
@@ -536,6 +537,38 @@ function renderParentSummary() {
       primaryText: `診斷 ${pl.diagnosticCount} 次 · 練習 ${pl.practiceLogCount} 筆`,
       lines: [`課程筆記已作答：${pl.studyNotesAnsweredCount} 題`]
     }));
+  }
+
+  // 5. Complete Notes card
+  const cn = summary.completeNotes;
+  if (cn) {
+    if (cn.status === 'error') {
+      gridEl.append(buildSummaryCard({
+        title: '📖 116 會考完整筆記',
+        color: 'var(--gold)',
+        status: 'error',
+        badgeText: '讀取異常',
+        lines: ['完整筆記本機紀錄格式異常，不影響其他網站讀取。']
+      }));
+    } else if (cn.status === 'empty') {
+      gridEl.append(buildSummaryCard({
+        title: '📖 116 會考完整筆記',
+        color: 'var(--gold)',
+        status: 'empty',
+        badgeText: '尚無紀錄',
+        lines: ['尚無 35 單元精熟勾選紀錄，點開筆記開始複習。']
+      }));
+    } else {
+      const pct = Math.round((cn.masteredCount / cn.totalUnits) * 100);
+      gridEl.append(buildSummaryCard({
+        title: '📖 116 會考完整筆記',
+        color: 'var(--gold)',
+        status: 'ok',
+        badgeText: `精熟 ${pct}%`,
+        primaryText: `${cn.masteredCount} / ${cn.totalUnits} 單元`,
+        lines: ['五科總複習＋5A++ 精華進度已自動納入本機備份。']
+      }));
+    }
   }
 }
 
