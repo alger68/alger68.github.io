@@ -33,7 +33,9 @@ export const MANAGED_STORAGE_KEYS = Object.freeze([
   'jhsee-writing-nonmc-v1',
   'hk116_mastered_v1',
   'hk116_exam_date',
-  'hk116_theme'
+  'hk116_theme',
+  'hk116_sister_mastered_v1',
+  'hk116_sister_exam_date'
 ]);
 
 function isPlainObject(value) {
