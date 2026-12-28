@@ -79,7 +79,36 @@ export function computeExamCountdown(examDateISO, now = new Date()) {
 }
 
 export function normalizeStudyMode(raw) {
-  return raw === 'examweek' ? 'examweek' : 'normal';
+  if (raw === 'examweek') return 'examweek';
+  if (raw === 'sister') return 'sister';
+  if (raw === 'all') return 'all';
+  return 'normal';
+}
+
+export function getBrotherSprintPlan(daysLeft) {
+  const days = Number.isFinite(daysLeft) ? Math.max(0, Math.floor(daysLeft)) : 0;
+  if (days <= 14) {
+    return {
+      phaseLabel: '🔥 最後 2 週穩心衝刺',
+      subtitle: '只刷錯題與 5A++ 救命卡，調好作息、不再碰偏題怪題。'
+    };
+  }
+  if (days <= 60) {
+    return {
+      phaseLabel: '⚡ 考前 60 天關鍵拉分',
+      subtitle: '每週維持非選寫作與數學非選練手感，搭配限時模考抓配速。'
+    };
+  }
+  if (days <= 150) {
+    return {
+      phaseLabel: '🎯 總複習黃金期',
+      subtitle: '五科錯題復仇＋每週非選必練＋救命卡速刷，穩定往 5A++ 推進。'
+    };
+  }
+  return {
+    phaseLabel: '🚀 穩紮穩打衝刺期',
+    subtitle: '每天照三步驟累積手感，把錯題與非選提早變成拿分強項。'
+  };
 }
 
 export function getTodayStepsForMode(mode, config = HUB_CONFIG) {
@@ -1321,6 +1350,10 @@ function writeStudyMode(mode) {
 function applyStudyMode(mode) {
   const normalized = normalizeStudyMode(mode);
 
+  if (document.body) {
+    document.body.setAttribute('data-study-mode', normalized);
+  }
+
   document.querySelectorAll('.study-mode-btn').forEach(btn => {
     const isActive = btn.dataset.studyMode === normalized;
     btn.classList.toggle('is-active', isActive);
@@ -1331,6 +1364,35 @@ function applyStudyMode(mode) {
   if (tracksWrap) {
     tracksWrap.setAttribute('data-study-mode', normalized);
   }
+
+  const sisterBanner = document.getElementById('sister-calm-banner');
+  if (sisterBanner) {
+    sisterBanner.hidden = normalized !== 'sister';
+  }
+
+  const brotherCard = document.getElementById('brother-sprint-card');
+  if (brotherCard) {
+    brotherCard.hidden = normalized !== 'normal';
+    if (normalized === 'normal') {
+      const { daysLeft } = computeExamCountdown(HUB_CONFIG.examDateISO, new Date());
+      const plan = getBrotherSprintPlan(daysLeft);
+      const phaseEl = document.getElementById('brother-sprint-phase');
+      const subEl = document.getElementById('brother-sprint-sub');
+      if (phaseEl) phaseEl.textContent = plan.phaseLabel;
+      if (subEl) subEl.textContent = plan.subtitle;
+    }
+  }
+
+  const sisterCard = document.getElementById('sister-rhythm-card');
+  if (sisterCard) {
+    sisterCard.hidden = normalized !== 'sister';
+  }
+
+  const todayHeading = document.getElementById('today-heading');
+  const todayEl = document.getElementById('today');
+  const hideToday = normalized === 'sister';
+  if (todayHeading) todayHeading.hidden = hideToday;
+  if (todayEl) todayEl.hidden = hideToday;
 
   const steps = getTodayStepsForMode(normalized, HUB_CONFIG);
   steps.forEach(step => {
@@ -1383,11 +1445,13 @@ function bootstrap() {
   let hubData = readHubData();
   const paperMistakesUI = initPaperMistakesUI();
   const renderWritingNonMcBadge = () => {
-    const badgeEl = document.getElementById('writing-nonmc-weekly-badge');
-    if (!badgeEl) return;
     const store = loadWritingNonMcStore(window.localStorage);
     const weeklyCount = countWeeklySessions(store, new Date());
-    badgeEl.textContent = `本週已練 ${weeklyCount} 次`;
+    const text = `本週已練 ${weeklyCount} 次`;
+    const badgeEl = document.getElementById('writing-nonmc-weekly-badge');
+    if (badgeEl) badgeEl.textContent = text;
+    const brotherBadgeEl = document.getElementById('brother-nonmc-badge');
+    if (brotherBadgeEl) brotherBadgeEl.textContent = text;
   };
   const refreshAllViews = () => {
     hubData = readHubData();
@@ -1447,6 +1511,16 @@ function bootstrap() {
   const kidJumpBtn = document.getElementById('kid-jump-mistakes');
   if (kidJumpBtn) {
     kidJumpBtn.addEventListener('click', jumpToPaperMistakes);
+  }
+
+  const brotherJumpBtn = document.getElementById('brother-jump-mistakes');
+  if (brotherJumpBtn) {
+    brotherJumpBtn.addEventListener('click', jumpToPaperMistakes);
+  }
+
+  const sisterJumpBtn = document.getElementById('sister-jump-mistakes');
+  if (sisterJumpBtn) {
+    sisterJumpBtn.addEventListener('click', jumpToPaperMistakes);
   }
 
   const kidOverdueHint = document.getElementById('kid-overdue-hint');

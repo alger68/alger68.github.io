@@ -8,7 +8,8 @@ import {
   formatBackupDateLabel,
   computeExamCountdown,
   normalizeStudyMode,
-  getTodayStepsForMode
+  getTodayStepsForMode,
+  getBrotherSprintPlan
 } from '../assets/js/hub.js';
 
 test('test_hub_config_exports_frozen_expected_contract', () => {
@@ -167,4 +168,15 @@ test('test_getTodayStepsForMode_preserves_keys_and_55min_total_in_both_modes', (
 
   // Invalid mode falls back to normal
   assert.deepEqual(getTodayStepsForMode('unknown', HUB_CONFIG), normalSteps);
+});
+
+test('test_dual_learner_modes_and_brother_sprint_plan', () => {
+  assert.equal(normalizeStudyMode('sister'), 'sister');
+  assert.equal(normalizeStudyMode('all'), 'all');
+  assert.equal(normalizeStudyMode('SISTER'), 'normal');
+
+  assert.match(getBrotherSprintPlan(10).phaseLabel, /最後 2 週/);
+  assert.match(getBrotherSprintPlan(45).phaseLabel, /考前 60 天/);
+  assert.match(getBrotherSprintPlan(120).phaseLabel, /總複習黃金期/);
+  assert.match(getBrotherSprintPlan(200).phaseLabel, /穩紮穩打衝刺期/);
 });

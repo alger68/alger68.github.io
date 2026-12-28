@@ -30,6 +30,9 @@
       116 會考 2027/5/15（六）・還剩 <b>--</b> 天・約 <b>--</b> 週
     </div>
     <p class="note" id="exam-label">預定 2027/5/15（六）–5/16（日），以心測中心簡章為準</p>
+    <div class="sister-calm-banner" id="sister-calm-banner" hidden>
+      🌱 妹妹段考打底模式・不看會考倒數，照自己的節奏穩穩學
+    </div>
 
     <div class="mode-bar" role="tablist" aria-label="檢視模式切換">
       <button
@@ -58,24 +61,107 @@
 <main class="wrap">
   <!-- KID VIEW -->
   <section id="view-kid" class="panel" role="tabpanel" aria-labelledby="tab-kid">
-    <div class="study-mode-bar" role="group" aria-label="學習模式切換">
+    <div class="study-mode-bar" role="group" aria-label="學習身分與模式切換">
       <button
         id="study-mode-normal"
         class="study-mode-btn is-active"
         type="button"
         aria-pressed="true"
         data-study-mode="normal"
-      >🎯 平時・會考衝刺</button>
+      >🎯 哥哥・116 會考衝刺</button>
       <button
-        id="study-mode-examweek"
+        id="study-mode-sister"
         class="study-mode-btn"
         type="button"
         aria-pressed="false"
-        data-study-mode="examweek"
-      >🏫 段考週・學校打底</button>
+        data-study-mode="sister"
+      >🌱 妹妹・段考打底</button>
+      <button
+        id="study-mode-all"
+        class="study-mode-btn"
+        type="button"
+        aria-pressed="false"
+        data-study-mode="all"
+      >👨‍👩‍👧‍👦 全部總覽</button>
     </div>
 
-    <h2 class="today-heading"><span class="num">1</span>今天的三步驟（共 55 分鐘）</h2>
+    <!-- BROTHER SPRINT CARD (normal mode) -->
+    <section id="brother-sprint-card" class="persona-card persona-brother" aria-labelledby="brother-sprint-title">
+      <div class="persona-head">
+        <div>
+          <span class="persona-pill" id="brother-sprint-phase">⚡ 衝刺黃金期</span>
+          <h2 id="brother-sprint-title" class="persona-title">今日高分衝刺 3 步行動卡</h2>
+        </div>
+      </div>
+      <p class="persona-sub" id="brother-sprint-sub">依 116 會考剩餘天數自動對齊高投報動作，把時間花在最拉分的題目。</p>
+      <ol class="persona-steps">
+        <li class="persona-step">
+          <div class="persona-step-body">
+            <b>① 搶救弱點錯題</b>
+            <small>五科錯題復仇＋限時模考，先把會失分的洞補起來</small>
+          </div>
+          <a class="go" href="/JHSEE-All-Subjects/">前往</a>
+        </li>
+        <li class="persona-step">
+          <div class="persona-step-body">
+            <b>② 本週非選必練 <span class="chip chip-badge inline-badge" id="brother-nonmc-badge">本週已練 0 次</span></b>
+            <small>國文寫作 45 分計時＋數學非選步驟分，A++ 決勝關鍵</small>
+          </div>
+          <a class="go" href="/writing-nonmc/">開練</a>
+        </li>
+        <li class="persona-step">
+          <div class="persona-step-body">
+            <b>③ 5A++ 救命卡／挖空自測</b>
+            <small>秒殺反射鏈、十大誘答盲區與跨科自組挖空考卷</small>
+          </div>
+          <a class="go" href="/JHSEE-Complete-Notes/">速刷</a>
+        </li>
+      </ol>
+      <div class="persona-quick-links">
+        <a class="chip chip-action" href="/JHSEE-Study-Planner/assets/study-notes/#/print">🖨️ 知識小站印卷</a>
+        <a class="chip chip-action" href="https://cap.rcpet.edu.tw/" target="_blank" rel="noopener noreferrer">🏛️ 歷屆會考真題 ↗</a>
+        <button id="brother-jump-mistakes" class="chip chip-action-btn" type="button">📌 紙本錯題小記</button>
+      </div>
+    </section>
+
+    <!-- SISTER RHYTHM CARD (sister mode) -->
+    <section id="sister-rhythm-card" class="persona-card persona-sister" aria-labelledby="sister-rhythm-title" hidden>
+      <div class="persona-head">
+        <div>
+          <span class="persona-pill persona-pill-sister">🌱 無壓打底節奏</span>
+          <h2 id="sister-rhythm-title" class="persona-title">段考打底 3 步黃金節奏</h2>
+        </div>
+      </div>
+      <p class="persona-sub">不趕進度、不看會考倒數，跟著學校段考範圍一步一步穩穩拿分。</p>
+      <ol class="persona-steps">
+        <li class="persona-step">
+          <div class="persona-step-body">
+            <b>① 免費上課影片</b>
+            <small>聽不懂的章節先看全科全年級 75 筆免費教學影片</small>
+          </div>
+          <a class="go" href="/JHSEE-Study-Planner/assets/study-notes/#/resources">去上課</a>
+        </li>
+        <li class="persona-step">
+          <div class="persona-step-body">
+            <b>② 分章節印考卷</b>
+            <small>讀完馬上印出對應章節考卷寫一遍，考前不慌張</small>
+          </div>
+          <a class="go" href="/JHSEE-Study-Planner/assets/study-notes/#/print">印考卷</a>
+        </li>
+        <li class="persona-step">
+          <div class="persona-step-body">
+            <b>③ 知識小站重點＋錯題小記</b>
+            <small>看重點卡做章節檢測，不會的記下來考前再寫一次</small>
+          </div>
+          <div class="persona-step-btns">
+            <a class="go" href="/JHSEE-Study-Planner/assets/study-notes/">看重點</a>
+            <button id="sister-jump-mistakes" class="go go-secondary" type="button">記錯題</button>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <h2 id="today-heading" class="today-heading"><span class="num">1</span>今天的三步驟（共 55 分鐘）</h2>
     <div class="today" id="today">
       <div class="step" data-k="en">
         <button class="check" type="button" aria-label="完成英文每日一課" aria-pressed="false">
@@ -142,10 +228,58 @@
                 </div>
               </a>
               <div class="site-footer">
+                <a class="chip chip-action" href="/JHSEE-Complete-Notes/">⚡ ★5A++ 救命卡</a>
+                <a class="chip chip-action" href="/JHSEE-Complete-Notes/">📝 自組跨科挖空考卷</a>
                 <a class="chip chip-action" href="https://github.com/alger68/JHSEE-Complete-Notes/releases/tag/v1.0-pdf-pack" target="_blank" rel="noopener">📥 下載 10 份成冊／分科 A4 PDF</a>
                 <a class="chip chip-action" href="/JHSEE-Complete-Notes/manual.html">📖 雙軌使用手冊（衝刺／打底）</a>
               </div>
             </div>
+          </div>
+
+          <div class="site-group">
+            <div class="site site-has-footer" style="--c: var(--red)">
+              <a class="site-main-link" href="/JHSEE-All-Subjects/">
+                <span class="open" aria-hidden="true">→</span>
+                <div class="head">
+                  <span class="ico" aria-hidden="true">⚔️</span>
+                  <div>
+                    <h3>116 會考大冒險</h3>
+                    <span class="kind">全科闖關・模擬考</span>
+                  </div>
+                </div>
+                <p>國英數自社五個世界，普通關＋Boss 戰，答題累積 EXP；限時模考、錯題間隔複習、能力分析都在這裡。</p>
+                <div class="chips">
+                  <span class="chip">五科關卡</span>
+                  <span class="chip">限時模考</span>
+                  <span class="chip">115 官方試題</span>
+                  <span class="chip">錯題復仇</span>
+                </div>
+              </a>
+              <div class="site-footer">
+                <a class="chip chip-action" href="/JHSEE-All-Subjects/#/print">🖨️ 五科模擬印卷</a>
+                <a class="chip chip-action" href="https://cap.rcpet.edu.tw/" target="_blank" rel="noopener noreferrer">🏛️ 歷屆官方真題 ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="site-group">
+            <a class="site" style="--c: var(--purple)" href="/writing-nonmc/">
+              <span class="open" aria-hidden="true">→</span>
+              <div class="head">
+                <span class="ico" aria-hidden="true">✍️</span>
+                <div>
+                  <h3>國文寫作與數學非選</h3>
+                  <span class="kind">寫作 45 分鐘・數學非選步驟分</span>
+                </div>
+              </div>
+              <p>寫作計時＋六級分雙欄檢核、數學非選三段提示階梯與均一影片，支援考題卷與詳解卷分開 A4 列印。</p>
+              <div class="chips">
+                <span class="chip chip-badge" id="writing-nonmc-weekly-badge">本週已練 0 次</span>
+                <span class="chip">45分計時</span>
+                <span class="chip">六級分檢核</span>
+                <span class="chip">A4考題／詳解卷</span>
+              </div>
+            </a>
           </div>
 
           <div class="site-group">
@@ -173,26 +307,6 @@
           </div>
 
           <div class="site-group">
-            <a class="site" style="--c: var(--red)" href="/JHSEE-All-Subjects/">
-              <span class="open" aria-hidden="true">→</span>
-              <div class="head">
-                <span class="ico" aria-hidden="true">⚔️</span>
-                <div>
-                  <h3>116 會考大冒險</h3>
-                  <span class="kind">全科闖關・模擬考</span>
-                </div>
-              </div>
-              <p>國英數自社五個世界，普通關＋Boss 戰，答題累積 EXP；限時模考、錯題間隔複習、能力分析都在這裡。</p>
-              <div class="chips">
-                <span class="chip">五科關卡</span>
-                <span class="chip">限時模考</span>
-                <span class="chip">115 官方試題</span>
-                <span class="chip">錯題復仇</span>
-              </div>
-            </a>
-          </div>
-
-          <div class="site-group">
             <a class="site" style="--c: var(--green)" href="/JHSEE-Study-Planner/">
               <span class="open" aria-hidden="true">→</span>
               <div class="head">
@@ -211,26 +325,6 @@
               </div>
             </a>
           </div>
-
-          <div class="site-group">
-            <a class="site" style="--c: var(--purple)" href="/writing-nonmc/">
-              <span class="open" aria-hidden="true">→</span>
-              <div class="head">
-                <span class="ico" aria-hidden="true">✍️</span>
-                <div>
-                  <h3>國文寫作與數學非選</h3>
-                  <span class="kind">寫作 45 分鐘・數學非選步驟分</span>
-                </div>
-              </div>
-              <p>寫作計時＋六級分雙欄檢核、數學非選三段提示階梯與均一影片，支援考題卷與詳解卷分開 A4 列印。</p>
-              <div class="chips">
-                <span class="chip chip-badge" id="writing-nonmc-weekly-badge">本週已練 0 次</span>
-                <span class="chip">45分計時</span>
-                <span class="chip">六級分檢核</span>
-                <span class="chip">A4考題／詳解卷</span>
-              </div>
-            </a>
-          </div>
         </div>
       </section>
 
@@ -239,23 +333,29 @@
         <h2 id="heading-track-school" class="track-heading"><span class="track-badge" aria-hidden="true">🏫</span>學校段考打底</h2>
         <div class="site-grid">
           <div class="site-group">
-            <a class="site" style="--c: var(--gold)" href="/JHSEE-Study-Planner/assets/study-notes/">
-              <span class="open" aria-hidden="true">→</span>
-              <div class="head">
-                <span class="ico" aria-hidden="true">🏫</span>
-                <div>
-                  <h3>永和國中・知識小站</h3>
-                  <span class="kind">國中五科＋全科重點庫・115 學年度版本</span>
+            <div class="site site-has-footer" style="--c: var(--gold)">
+              <a class="site-main-link" href="/JHSEE-Study-Planner/assets/study-notes/">
+                <span class="open" aria-hidden="true">→</span>
+                <div class="head">
+                  <span class="ico" aria-hidden="true">🏫</span>
+                  <div>
+                    <h3>永和國中・知識小站</h3>
+                    <span class="kind">國中五科＋全科重點庫・115 學年度版本</span>
+                  </div>
                 </div>
+                <p>對齊永和國中七～九年級各科出版社（國、英、數、自、社等），整理重點卡、易錯觀念與章節固定檢測。</p>
+                <div class="chips">
+                  <span class="chip">永和國中版本</span>
+                  <span class="chip">七～九年級</span>
+                  <span class="chip">五科重點卡</span>
+                  <span class="chip">章節檢測</span>
+                </div>
+              </a>
+              <div class="site-footer">
+                <a class="chip chip-action" href="/JHSEE-Study-Planner/assets/study-notes/#/resources">📺 75 筆免費課程</a>
+                <a class="chip chip-action" href="/JHSEE-Study-Planner/assets/study-notes/#/print">🖨️ 分章節印考卷</a>
               </div>
-              <p>對齊永和國中七～九年級各科出版社（國、英、數、自、社等），整理重點卡、易錯觀念與章節固定檢測。</p>
-              <div class="chips">
-                <span class="chip">永和國中版本</span>
-                <span class="chip">七～九年級</span>
-                <span class="chip">五科重點卡</span>
-                <span class="chip">章節檢測</span>
-              </div>
-            </a>
+            </div>
           </div>
 
           <div class="site-group" id="notes-card-slot">
@@ -270,6 +370,20 @@
       <summary>📄 自家題庫印卷中心（合計 5,000+ 題・考題卷／詳解卷分開印）</summary>
       <div class="fold-body">
         <div class="print-links-grid">
+          <a class="print-link-item" href="/JHSEE-Study-Planner/assets/study-notes/#/print">
+            <div>
+              <b>🏫 永和國中知識小站・全科分章節印考卷中心</b>
+              <span>七～九年級各科章節考卷直接列印・段考打底與考前速刷必備 →</span>
+            </div>
+            <span class="print-link-tag">同網域</span>
+          </a>
+          <a class="print-link-item" href="https://github.com/alger68/JHSEE-Complete-Notes/releases/tag/v1.0-pdf-pack" target="_blank" rel="noopener noreferrer">
+            <div>
+              <b>📖 116 會考完整筆記・成冊／分科 PDF 與救命卡</b>
+              <span>五科全範圍 10 份 A4 講義與考前救命卡直接下載列印 ↗</span>
+            </div>
+            <span class="print-link-tag">外部站</span>
+          </a>
           <a class="print-link-item" href="https://junior-high-study-notes.vercel.app/curriculum/print-builder" target="_blank" rel="noopener noreferrer">
             <div>
               <b>🏫 永和國中自組段考印卷（階硯 2,560 題）</b>
